@@ -1,0 +1,46 @@
+import { LayoutDashboard, Workflow, Play, Settings } from 'lucide-react'
+
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'automations', label: 'Automations', icon: Workflow },
+  { id: 'runs', label: 'Runs', icon: Play },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
+
+export default function BottomNav({ currentView, onNavigate }) {
+  return (
+    <nav
+      className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      aria-label="Primary navigation"
+    >
+      <ul className="grid grid-cols-4 h-16">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          const active = currentView === item.id
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors ${
+                  active ? 'text-ink' : 'text-body'
+                }`}
+              >
+                {active && (
+                  <span
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-ink"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+                <span>{item.label}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
