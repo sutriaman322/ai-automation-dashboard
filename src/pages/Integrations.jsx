@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
 
 export default function Integrations({ items, onToggle }) {

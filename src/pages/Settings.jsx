@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Bell, Shield, User, CreditCard } from 'lucide-react'
 import Modal from '../components/Modal.jsx'
 
@@ -29,9 +29,152 @@ const SECTIONS = [
   },
 ]
 
+const FIELD =
+  'w-full h-10 px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute transition-colors focus:border-ink'
+
+function Switch({ label, description, checked, onChange }) {
+  const labelId = useId()
+  return (
+    <div className="flex items-start justify-between gap-md py-sm">
+      <div className="min-w-0">
+        <p id={labelId} className="text-body-sm font-medium text-ink">
+          {label}
+        </p>
+        <p className="text-body-sm text-body">{description}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={labelId}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
+          checked ? 'bg-ink' : 'bg-canvas-soft-2 border border-hairline'
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 rounded-full bg-canvas shadow-level-2 transition-transform ${
+            checked ? 'translate-x-6' : 'translate-x-1'
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+  )
+}
+
 export default function Settings() {
   const [activeId, setActiveId] = useState(null)
+  const [profile, setProfile] = useState({
+    name: 'Alex Rivera',
+    email: 'alex@autoflow.io',
+  })
+  const [prefs, setPrefs] = useState({
+    runFailures: true,
+    weeklyDigest: false,
+    productUpdates: true,
+  })
+  const [twoFactor, setTwoFactor] = useState(false)
+
   const active = SECTIONS.find((s) => s.id === activeId) ?? null
+
+  const setPref = (key) => (value) =>
+    setPrefs((prev) => ({ ...prev, [key]: value }))
+
+  let body = null
+
+  if (activeId === 'profile') {
+    body = (
+      <div className="space-y-md">
+        <div>
+          <label
+            htmlFor="settings-name"
+            className="block text-body-sm font-medium text-ink mb-xxs"
+          >
+            Full name
+          </label>
+          <input
+            id="settings-name"
+            type="text"
+            value={profile.name}
+            onChange={(e) =>
+              setProfile((p) => ({ ...p, name: e.target.value }))
+            }
+            className={FIELD}
+            autoComplete="name"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="settings-email"
+            className="block text-body-sm font-medium text-ink mb-xxs"
+          >
+            Email
+          </label>
+          <input
+            id="settings-email"
+            type="email"
+            value={profile.email}
+            onChange={(e) =>
+              setProfile((p) => ({ ...p, email: e.target.value }))
+            }
+            className={FIELD}
+            autoComplete="email"
+          />
+        </div>
+      </div>
+    )
+  } else if (activeId === 'notifications') {
+    body = (
+      <div className="divide-y divide-hairline">
+        <Switch
+          label="Run failures"
+          description="Email me when an automation run exits with an error."
+          checked={prefs.runFailures}
+          onChange={setPref('runFailures')}
+        />
+        <Switch
+          label="Weekly digest"
+          description="A Monday summary of runs, failures, and spend."
+          checked={prefs.weeklyDigest}
+          onChange={setPref('weeklyDigest')}
+        />
+        <Switch
+          label="Product updates"
+          description="New integrations and features as they ship."
+          checked={prefs.productUpdates}
+          onChange={setPref('productUpdates')}
+        />
+      </div>
+    )
+  } else if (activeId === 'security') {
+    body = (
+      <div className="space-y-md">
+        <Switch
+          label="Two-factor authentication"
+          description="Require a one-time code when signing in."
+          checked={twoFactor}
+          onChange={setTwoFactor}
+        />
+        <div className="rounded-sm border border-hairline p-md">
+          <p className="text-body-sm font-medium text-ink">API tokens</p>
+          <p className="mt-xxs text-body-sm text-body">
+            No tokens issued yet. Tokens let automations call the Autoflow
+            API.
+          </p>
+        </div>
+      </div>
+    )
+  } else if (activeId === 'billing') {
+    body = (
+      <div className="rounded-sm border border-hairline p-md">
+        <p className="text-body-sm font-medium text-ink">Pro plan</p>
+        <p className="mt-xxs text-body-sm text-body">
+          $29 per month · renews on April 12
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-lg">
@@ -81,10 +224,7 @@ export default function Settings() {
         onClose={() => setActiveId(null)}
         title={active ? `${active.label}.` : ''}
       >
-        <p className="text-body-sm text-body">{active?.description}</p>
-        <p className="mt-md text-body-sm text-body">
-          This section is not yet implemented in this demo.
-        </p>
+        {body}
         <div className="mt-lg flex justify-end">
           <button
             type="button"
