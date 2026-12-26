@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
-export default function BottomNav({ currentView, onNavigate }) {
+export default function BottomNav({ currentView }) {
   return (
     <nav
       className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline"
@@ -27,9 +27,8 @@ export default function BottomNav({ currentView, onNavigate }) {
           const active = currentView === item.id
           return (
             <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => onNavigate(item.id)}
+              <a
+                href={`#${item.id}`}
                 aria-current={active ? 'page' : undefined}
                 className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors ${
                   active ? 'text-ink' : 'text-body'
@@ -43,7 +42,7 @@ export default function BottomNav({ currentView, onNavigate }) {
                 )}
                 <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
                 <span className="truncate max-w-full px-1">{item.label}</span>
-              </button>
+              </a>
             </li>
           )
         })}

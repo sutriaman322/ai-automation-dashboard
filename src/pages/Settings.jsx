@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Bell, Shield, User, CreditCard } from 'lucide-react'
+import Modal from '../components/Modal.jsx'
 
 const SECTIONS = [
   {
@@ -28,6 +30,9 @@ const SECTIONS = [
 ]
 
 export default function Settings() {
+  const [activeId, setActiveId] = useState(null)
+  const active = SECTIONS.find((s) => s.id === activeId) ?? null
+
   return (
     <div className="space-y-lg">
       <header>
@@ -49,6 +54,7 @@ export default function Settings() {
             <button
               key={s.id}
               type="button"
+              onClick={() => setActiveId(s.id)}
               className="bg-canvas rounded-md shadow-level-2 p-lg flex items-center gap-md text-left hover:bg-canvas-soft-2/40 transition-colors"
             >
               <span
@@ -69,6 +75,26 @@ export default function Settings() {
           )
         })}
       </div>
+
+      <Modal
+        open={!!active}
+        onClose={() => setActiveId(null)}
+        title={active ? `${active.label}.` : ''}
+      >
+        <p className="text-body-sm text-body">{active?.description}</p>
+        <p className="mt-md text-body-sm text-mute">
+          This section is not yet implemented in this demo.
+        </p>
+        <div className="mt-lg flex justify-end">
+          <button
+            type="button"
+            onClick={() => setActiveId(null)}
+            className="h-10 px-md rounded-pill bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -14,7 +14,8 @@ const NAV_ITEMS = [
   { id: 'integrations', label: 'Integrations', icon: Plug },
 ]
 
-export default function Sidebar({ currentView, onNavigate }) {
+export default function Sidebar({ currentView }) {
+  const settingsActive = currentView === 'settings'
   return (
     <aside
       className="hidden sm:flex flex-col w-[240px] shrink-0 bg-canvas border-r border-hairline sticky top-0 h-screen"
@@ -22,7 +23,7 @@ export default function Sidebar({ currentView, onNavigate }) {
     >
       <div className="h-16 px-md flex items-center border-b border-hairline shrink-0">
         <a
-          href="#"
+          href="#overview"
           className="flex items-center gap-xs text-body-md font-semibold text-ink"
         >
           <span className="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-ink text-on-primary">
@@ -37,10 +38,9 @@ export default function Sidebar({ currentView, onNavigate }) {
           const Icon = item.icon
           const active = currentView === item.id
           return (
-            <button
+            <a
               key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
+              href={`#${item.id}`}
               aria-current={active ? 'page' : undefined}
               className={`relative w-full flex items-center gap-sm px-sm h-10 rounded-sm text-body-sm font-medium text-left transition-colors ${
                 active
@@ -56,23 +56,22 @@ export default function Sidebar({ currentView, onNavigate }) {
               )}
               <Icon size={16} className="shrink-0" />
               <span>{item.label}</span>
-            </button>
+            </a>
           )
         })}
       </nav>
 
       <div className="px-sm py-md border-t border-hairline shrink-0">
-        <button
-          type="button"
-          onClick={() => onNavigate('settings')}
-          aria-current={currentView === 'settings' ? 'page' : undefined}
+        <a
+          href="#settings"
+          aria-current={settingsActive ? 'page' : undefined}
           className={`relative w-full flex items-center gap-sm px-sm h-10 rounded-sm text-body-sm font-medium text-left transition-colors ${
-            currentView === 'settings'
+            settingsActive
               ? 'bg-canvas-soft-2 text-ink'
               : 'text-body hover:bg-canvas-soft-2 hover:text-ink'
           }`}
         >
-          {currentView === 'settings' && (
+          {settingsActive && (
             <span
               className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-ink"
               aria-hidden="true"
@@ -80,7 +79,7 @@ export default function Sidebar({ currentView, onNavigate }) {
           )}
           <Settings size={16} className="shrink-0" />
           <span>Settings</span>
-        </button>
+        </a>
       </div>
     </aside>
   )

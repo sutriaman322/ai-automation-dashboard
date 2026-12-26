@@ -1,7 +1,24 @@
+import { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import { integrations } from '../data/integrations.js'
+import { integrations as initialIntegrations } from '../data/integrations.js'
 
 export default function Integrations() {
+  const [items, setItems] = useState(initialIntegrations)
+  const [filter, setFilter] = useState('all')
+
+  const categories = [
+    'all',
+    ...Array.from(new Set(initialIntegrations.map((i) => i.category))),
+  ]
+  const visible =
+    filter === 'all' ? items : items.filter((i) => i.category === filter)
+
+  const toggleConnection = (id) => {
+    setItems((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, connected: !i.connected } : i)),
+    )
+  }
+
   return (
     <div className="space-y-lg">
       <header>
@@ -16,8 +33,34 @@ export default function Integrations() {
         </p>
       </header>
 
+      <div
+        className="flex flex-wrap items-center gap-xs"
+        role="tablist"
+        aria-label="Filter by category"
+      >
+        {categories.map((cat) => {
+          const active = filter === cat
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(cat)}
+              className={`h-8 px-sm rounded-full text-body-sm font-medium transition-colors ${
+                active
+                  ? 'bg-ink text-on-primary'
+                  : 'bg-canvas text-body border border-hairline hover:text-ink'
+              }`}
+            >
+              {cat === 'all' ? 'All' : cat}
+            </button>
+          )
+        })}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
-        {integrations.map((item) => {
+        {visible.map((item) => {
           const Icon = item.icon
           return (
             <article
@@ -53,13 +96,15 @@ export default function Integrations() {
                 {item.connected ? (
                   <button
                     type="button"
+                    onClick={() => toggleConnection(item.id)}
                     className="inline-flex items-center h-8 px-sm rounded-sm text-body-sm font-medium text-ink bg-canvas border border-hairline hover:bg-canvas-soft-2 transition-colors"
                   >
-                    Manage
+                    Disconnect
                   </button>
                 ) : (
                   <button
                     type="button"
+                    onClick={() => toggleConnection(item.id)}
                     className="inline-flex items-center gap-xxs h-8 px-sm rounded-sm text-body-sm font-medium text-on-primary bg-ink hover:opacity-90 transition-opacity"
                   >
                     <Plus size={12} strokeWidth={2.5} />
@@ -71,6 +116,12 @@ export default function Integrations() {
           )
         })}
       </div>
+
+      {visible.length === 0 && (
+        <div className="bg-canvas rounded-md shadow-level-2 p-xl text-center text-body-sm text-mute">
+          No integrations in this category.
+        </div>
+      )}
     </div>
   )
 }

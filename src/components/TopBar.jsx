@@ -8,7 +8,7 @@ const TITLES = {
   settings: 'Settings',
 }
 
-export default function TopBar({ currentView }) {
+export default function TopBar({ currentView, onNewAutomation }) {
   return (
     <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-hairline pt-[env(safe-area-inset-top,0px)]">
       <div className="h-16 px-md sm:px-lg flex items-center gap-sm">
@@ -38,6 +38,7 @@ export default function TopBar({ currentView }) {
 
         <button
           type="button"
+          onClick={onNewAutomation}
           className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
         >
           <Plus size={14} strokeWidth={2.5} />
