@@ -90,7 +90,9 @@ export default function Overview({ items, query = '' }) {
           <ul className="divide-y divide-hairline">
             {visibleItems.length === 0 ? (
               <li className="px-lg py-md text-body-sm text-body">
-                No automations match your search.
+                {q
+                  ? `No automations match "${query.trim()}".`
+                  : 'No automations yet.'}
               </li>
             ) : (
               visibleItems.slice(0, 5).map((a) => (
@@ -137,7 +139,9 @@ export default function Overview({ items, query = '' }) {
           <ul className="divide-y divide-hairline">
             {visibleRuns.length === 0 ? (
               <li className="px-lg py-md text-body-sm text-body">
-                No runs match your search.
+                {q
+                  ? `No runs match "${query.trim()}".`
+                  : 'No runs yet.'}
               </li>
             ) : (
               visibleRuns.slice(0, 5).map((r) => (

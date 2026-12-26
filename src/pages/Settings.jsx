@@ -101,6 +101,7 @@ export default function Settings({ settings, onChange }) {
             }
             className={`${FIELD} h-10`}
             autoComplete="name"
+            data-autofocus
           />
         </div>
         <div>
