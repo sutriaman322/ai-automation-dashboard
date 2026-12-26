@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
-
-const FIELD_BASE =
-  'w-full px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute transition-colors focus:border-ink'
+import {
+  BUTTON_PRIMARY,
+  BUTTON_SECONDARY,
+  FIELD,
+  FIELD_LABEL,
+} from './ui/styles.js'
 
 export default function NewAutomationModal({ open, onClose, onCreate }) {
   const [name, setName] = useState('')
@@ -37,10 +40,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
     <Modal open={open} onClose={handleClose} title="New automation.">
       <form onSubmit={handleSubmit} className="space-y-md">
         <div>
-          <label
-            htmlFor="auto-name"
-            className="block text-body-sm font-medium text-ink mb-xxs"
-          >
+          <label htmlFor="auto-name" className={FIELD_LABEL}>
             Name
           </label>
           <input
@@ -49,7 +49,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Inbound ticket triage"
-            className={`${FIELD_BASE} h-10`}
+            className={`${FIELD} h-10`}
             required
             autoComplete="off"
             data-autofocus
@@ -57,17 +57,14 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
         </div>
 
         <div>
-          <label
-            htmlFor="auto-trigger"
-            className="block text-body-sm font-medium text-ink mb-xxs"
-          >
+          <label htmlFor="auto-trigger" className={FIELD_LABEL}>
             Trigger
           </label>
           <select
             id="auto-trigger"
             value={trigger}
             onChange={(e) => setTrigger(e.target.value)}
-            className={`${FIELD_BASE} h-10`}
+            className={`${FIELD} h-10`}
           >
             <option value="webhook">Webhook</option>
             <option value="schedule">Schedule</option>
@@ -77,10 +74,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
         </div>
 
         <div>
-          <label
-            htmlFor="auto-desc"
-            className="block text-body-sm font-medium text-ink mb-xxs"
-          >
+          <label htmlFor="auto-desc" className={FIELD_LABEL}>
             Description
           </label>
           <textarea
@@ -89,7 +83,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What should this automation do?"
             rows={3}
-            className={`${FIELD_BASE} py-xs resize-none`}
+            className={`${FIELD} py-xs resize-none`}
           />
         </div>
 
@@ -97,14 +91,14 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
           <button
             type="button"
             onClick={handleClose}
-            className="h-10 px-md rounded-pill border border-hairline bg-canvas text-body-sm font-medium text-ink hover:bg-canvas-soft-2 transition-colors"
+            className={BUTTON_SECONDARY}
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!name.trim()}
-            className="h-10 px-md rounded-pill bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+            className={`${BUTTON_PRIMARY} disabled:opacity-40 disabled:cursor-not-allowed`}
           >
             Create automation
           </button>

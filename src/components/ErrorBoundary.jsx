@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { BUTTON_PRIMARY, EYEBROW } from './ui/styles.js'
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -22,9 +23,7 @@ export default class ErrorBoundary extends Component {
             role="alert"
             className="max-w-[420px] w-full bg-canvas rounded-lg shadow-level-5 p-xl text-center"
           >
-            <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
-              Error
-            </p>
+            <p className={EYEBROW}>Error</p>
             <h1 className="mt-xxs text-display-md font-semibold text-ink">
               Something went wrong.
             </h1>
@@ -34,7 +33,7 @@ export default class ErrorBoundary extends Component {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-lg inline-flex items-center h-10 px-md rounded-pill bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+              className={`${BUTTON_PRIMARY} mt-lg inline-flex items-center`}
             >
               Reload
             </button>

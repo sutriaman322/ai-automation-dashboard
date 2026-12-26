@@ -1,7 +1,9 @@
-const KIND_STYLES = {
-  success: 'bg-[#e8f7f1] text-[#0a7a54]',
-  warning: 'bg-[#fff4e0] text-[#ab570a]',
-  info: 'bg-[#e7f1ff] text-link-deep',
+import IconTile from './ui/IconTile.jsx'
+
+const KIND_TONE = {
+  success: 'success',
+  warning: 'warning',
+  info: 'info',
 }
 
 export default function NotificationsMenu({
@@ -57,14 +59,11 @@ export default function NotificationsMenu({
                     item.read ? '' : 'bg-canvas-soft/60'
                   }`}
                 >
-                  <span
-                    className={`inline-flex items-center justify-center w-8 h-8 rounded-sm shrink-0 ${
-                      KIND_STYLES[item.kind] ?? KIND_STYLES.info
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <Icon size={14} />
-                  </span>
+                  <IconTile
+                    icon={Icon}
+                    size="sm"
+                    tone={KIND_TONE[item.kind] ?? 'info'}
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-xs">
                       <span className="text-body-sm font-medium text-ink truncate">

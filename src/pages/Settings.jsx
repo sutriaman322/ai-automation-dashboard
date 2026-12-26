@@ -1,6 +1,14 @@
 import { useId, useState } from 'react'
 import { Bell, Shield, User, CreditCard } from 'lucide-react'
 import Modal from '../components/Modal.jsx'
+import IconTile from '../components/ui/IconTile.jsx'
+import PageHeader from '../components/ui/PageHeader.jsx'
+import {
+  BUTTON_PRIMARY,
+  CARD,
+  FIELD,
+  FIELD_LABEL,
+} from '../components/ui/styles.js'
 
 const SECTIONS = [
   {
@@ -28,9 +36,6 @@ const SECTIONS = [
     icon: CreditCard,
   },
 ]
-
-const FIELD =
-  'w-full h-10 px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute transition-colors focus:border-ink'
 
 function Switch({ label, description, checked, onChange }) {
   const labelId = useId()
@@ -87,10 +92,7 @@ export default function Settings() {
     body = (
       <div className="space-y-md">
         <div>
-          <label
-            htmlFor="settings-name"
-            className="block text-body-sm font-medium text-ink mb-xxs"
-          >
+          <label htmlFor="settings-name" className={FIELD_LABEL}>
             Full name
           </label>
           <input
@@ -100,15 +102,12 @@ export default function Settings() {
             onChange={(e) =>
               setProfile((p) => ({ ...p, name: e.target.value }))
             }
-            className={FIELD}
+            className={`${FIELD} h-10`}
             autoComplete="name"
           />
         </div>
         <div>
-          <label
-            htmlFor="settings-email"
-            className="block text-body-sm font-medium text-ink mb-xxs"
-          >
+          <label htmlFor="settings-email" className={FIELD_LABEL}>
             Email
           </label>
           <input
@@ -118,7 +117,7 @@ export default function Settings() {
             onChange={(e) =>
               setProfile((p) => ({ ...p, email: e.target.value }))
             }
-            className={FIELD}
+            className={`${FIELD} h-10`}
             autoComplete="email"
           />
         </div>
@@ -178,17 +177,11 @@ export default function Settings() {
 
   return (
     <div className="space-y-lg">
-      <header>
-        <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
-          Account
-        </p>
-        <h2 className="mt-xxs text-display-lg font-semibold text-ink">
-          Settings.
-        </h2>
-        <p className="mt-xs text-body-md text-body max-w-[560px]">
-          Manage your workspace preferences and account security.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Account"
+        title="Settings."
+        description="Manage your workspace preferences and account security."
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
         {SECTIONS.map((s) => {
@@ -198,14 +191,9 @@ export default function Settings() {
               key={s.id}
               type="button"
               onClick={() => setActiveId(s.id)}
-              className="bg-canvas rounded-md shadow-level-2 p-lg flex items-center gap-md text-left hover:bg-canvas-soft-2/40 transition-colors"
+              className={`${CARD} p-lg flex items-center gap-md text-left hover:bg-canvas-soft-2/40 transition-colors`}
             >
-              <span
-                className="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-canvas-soft-2 text-body shrink-0"
-                aria-hidden="true"
-              >
-                <Icon size={18} />
-              </span>
+              <IconTile icon={Icon} />
               <span className="min-w-0">
                 <span className="block text-body-md font-semibold text-ink">
                   {s.label}
@@ -229,7 +217,7 @@ export default function Settings() {
           <button
             type="button"
             onClick={() => setActiveId(null)}
-            className="h-10 px-md rounded-pill bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+            className={BUTTON_PRIMARY}
           >
             Close
           </button>

@@ -1,22 +1,16 @@
 import { Fragment, useState } from 'react'
 import { Check, X, Loader, ChevronDown } from 'lucide-react'
+import EmptyState from '../components/ui/EmptyState.jsx'
+import FilterPills from '../components/ui/FilterPills.jsx'
+import PageHeader from '../components/ui/PageHeader.jsx'
+import StatusChip from '../components/ui/StatusChip.jsx'
+import { CARD, EYEBROW } from '../components/ui/styles.js'
+import { DOT_TONES } from '../components/ui/tones.js'
 
 const STATUS = {
-  success: {
-    label: 'Succeeded',
-    icon: Check,
-    chip: 'bg-[#e8f7f1] text-[#0a7a54]',
-  },
-  failed: {
-    label: 'Failed',
-    icon: X,
-    chip: 'bg-[#f7d4d6] text-[#c50000]',
-  },
-  running: {
-    label: 'Running',
-    icon: Loader,
-    chip: 'bg-[#ffefcf] text-[#ab570a]',
-  },
+  success: { label: 'Succeeded', tone: 'success', icon: Check },
+  failed: { label: 'Failed', tone: 'danger', icon: X },
+  running: { label: 'Running', tone: 'warning', icon: Loader, spin: true },
 }
 
 const FILTERS = [
@@ -26,10 +20,12 @@ const FILTERS = [
   { id: 'running', label: 'Running' },
 ]
 
-const STEP_DOT = {
-  success: 'bg-[#0a7a54]',
-  failed: 'bg-[#c50000]',
-  running: 'bg-[#ab570a]',
+// Step statuses map onto the shared tone tokens used by the chips.
+const STEP_TONE = {
+  success: 'success',
+  failed: 'danger',
+  running: 'warning',
+  pending: 'neutral',
 }
 
 const INITIAL_RUNS = [
@@ -126,30 +122,19 @@ const INITIAL_RUNS = [
   },
 ]
 
-function StatusChip({ status }) {
+function RunStatusChip({ status }) {
   const cfg = STATUS[status] ?? STATUS.running
-  const Icon = cfg.icon
   return (
-    <span
-      className={`inline-flex items-center gap-xxs h-6 px-xs rounded-full text-caption font-medium shrink-0 ${cfg.chip}`}
-    >
-      <Icon
-        size={12}
-        strokeWidth={2.5}
-        className={status === 'running' ? 'animate-spin' : undefined}
-        aria-hidden="true"
-      />
+    <StatusChip tone={cfg.tone} icon={cfg.icon} spin={cfg.spin}>
       {cfg.label}
-    </span>
+    </StatusChip>
   )
 }
 
 function RunDetails({ run }) {
   return (
     <div>
-      <p className="text-caption font-mono uppercase tracking-[0.08em] text-body">
-        Steps
-      </p>
+      <p className={EYEBROW}>Steps</p>
       <ul className="mt-xs space-y-xs">
         {run.steps.map((step) => (
           <li
@@ -159,7 +144,7 @@ function RunDetails({ run }) {
             <span className="flex items-center gap-xs min-w-0">
               <span
                 className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                  STEP_DOT[step.status] ?? 'bg-hairline-strong'
+                  DOT_TONES[STEP_TONE[step.status]] ?? DOT_TONES.neutral
                 }`}
                 aria-hidden="true"
               />
@@ -189,54 +174,26 @@ export default function Runs() {
 
   return (
     <div className="space-y-lg">
-      <header>
-        <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
-          History
-        </p>
-        <h2 className="mt-xxs text-display-lg font-semibold text-ink">
-          Runs.
-        </h2>
-        <p className="mt-xs text-body-md text-body max-w-[560px]">
-          Every execution across your automations, newest first.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="History"
+        title="Runs."
+        description="Every execution across your automations, newest first."
+      />
 
-      <div
-        className="flex flex-wrap items-center gap-xs"
-        role="group"
-        aria-label="Filter runs by status"
-      >
-        {FILTERS.map((f) => {
-          const active = filter === f.id
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(f.id)}
-              className={`h-8 px-sm rounded-full text-body-sm font-medium transition-colors ${
-                active
-                  ? 'bg-ink text-on-primary'
-                  : 'bg-canvas text-body border border-hairline hover:text-ink'
-              }`}
-            >
-              {f.label}
-            </button>
-          )
-        })}
-      </div>
-
-      <p className="sr-only" aria-live="polite">
-        {visible.length} runs shown
-      </p>
+      <FilterPills
+        options={FILTERS}
+        value={filter}
+        onChange={setFilter}
+        label="Filter runs by status"
+        resultCount={visible.length}
+        resultNoun="runs"
+      />
 
       {visible.length === 0 ? (
-        <div className="bg-canvas rounded-md shadow-level-2 p-xl text-center text-body-sm text-body">
-          No runs match this filter.
-        </div>
+        <EmptyState>No runs match this filter.</EmptyState>
       ) : (
         <>
-          <div className="hidden sm:block bg-canvas rounded-md shadow-level-2 overflow-hidden">
+          <div className={`${CARD} hidden sm:block overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <caption className="sr-only">
@@ -246,31 +203,25 @@ export default function Runs() {
                   <tr className="border-b border-hairline bg-canvas-soft">
                     <th
                       scope="col"
-                      className="px-md py-sm text-caption font-mono uppercase tracking-[0.08em] text-body whitespace-nowrap"
+                      className={`${EYEBROW} px-md py-sm whitespace-nowrap`}
                     >
                       Run
                     </th>
-                    <th
-                      scope="col"
-                      className="px-md py-sm text-caption font-mono uppercase tracking-[0.08em] text-body"
-                    >
+                    <th scope="col" className={`${EYEBROW} px-md py-sm`}>
                       Automation
                     </th>
-                    <th
-                      scope="col"
-                      className="px-md py-sm text-caption font-mono uppercase tracking-[0.08em] text-body"
-                    >
+                    <th scope="col" className={`${EYEBROW} px-md py-sm`}>
                       Status
                     </th>
                     <th
                       scope="col"
-                      className="px-md py-sm text-caption font-mono uppercase tracking-[0.08em] text-body whitespace-nowrap hidden lg:table-cell"
+                      className={`${EYEBROW} px-md py-sm whitespace-nowrap hidden lg:table-cell`}
                     >
                       Duration
                     </th>
                     <th
                       scope="col"
-                      className="px-md py-sm text-caption font-mono uppercase tracking-[0.08em] text-body whitespace-nowrap"
+                      className={`${EYEBROW} px-md py-sm whitespace-nowrap`}
                     >
                       Started
                     </th>
@@ -292,7 +243,7 @@ export default function Runs() {
                             {run.automation}
                           </td>
                           <td className="px-md py-sm">
-                            <StatusChip status={run.status} />
+                            <RunStatusChip status={run.status} />
                           </td>
                           <td className="px-md py-sm font-mono text-caption text-body whitespace-nowrap hidden lg:table-cell">
                             {run.duration}
@@ -345,10 +296,7 @@ export default function Runs() {
             {visible.map((run) => {
               const open = expanded === run.id
               return (
-                <li
-                  key={run.id}
-                  className="bg-canvas rounded-md shadow-level-2 overflow-hidden"
-                >
+                <li key={run.id} className={`${CARD} overflow-hidden`}>
                   <div className="p-md">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
@@ -359,7 +307,7 @@ export default function Runs() {
                           {run.id} · {run.started}
                         </p>
                       </div>
-                      <StatusChip status={run.status} />
+                      <RunStatusChip status={run.status} />
                     </div>
                   </div>
                   <button
