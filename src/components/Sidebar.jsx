@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Workflow,
   Play,
+  Plug,
   Settings,
   Bot,
 } from 'lucide-react'
@@ -10,6 +11,7 @@ const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'automations', label: 'Automations', icon: Workflow },
   { id: 'runs', label: 'Runs', icon: Play },
+  { id: 'integrations', label: 'Integrations', icon: Plug },
 ]
 
 export default function Sidebar({ currentView, onNavigate }) {

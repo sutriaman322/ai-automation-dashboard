@@ -4,6 +4,7 @@ const TITLES = {
   overview: 'Overview',
   automations: 'Automations',
   runs: 'Runs',
+  integrations: 'Integrations',
   settings: 'Settings',
 }
 

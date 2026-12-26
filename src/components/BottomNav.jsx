@@ -1,9 +1,16 @@
-import { LayoutDashboard, Workflow, Play, Settings } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Workflow,
+  Play,
+  Plug,
+  Settings,
+} from 'lucide-react'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'automations', label: 'Automations', icon: Workflow },
   { id: 'runs', label: 'Runs', icon: Play },
+  { id: 'integrations', label: 'Integrations', icon: Plug },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
@@ -14,7 +21,7 @@ export default function BottomNav({ currentView, onNavigate }) {
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary navigation"
     >
-      <ul className="grid grid-cols-4 h-16">
+      <ul className="grid grid-cols-5 h-16">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const active = currentView === item.id
@@ -35,7 +42,7 @@ export default function BottomNav({ currentView, onNavigate }) {
                   />
                 )}
                 <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
-                <span>{item.label}</span>
+                <span className="truncate max-w-full px-1">{item.label}</span>
               </button>
             </li>
           )
