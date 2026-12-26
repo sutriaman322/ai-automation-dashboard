@@ -1,17 +1,12 @@
 import { Fragment, useState } from 'react'
-import { Check, X, Loader, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import FilterPills from '../components/ui/FilterPills.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
-import StatusChip from '../components/ui/StatusChip.jsx'
+import RunStatusChip from '../components/ui/RunStatusChip.jsx'
 import { CARD, EYEBROW } from '../components/ui/styles.js'
 import { DOT_TONES } from '../components/ui/tones.js'
-
-const STATUS = {
-  success: { label: 'Succeeded', tone: 'success', icon: Check },
-  failed: { label: 'Failed', tone: 'danger', icon: X },
-  running: { label: 'Running', tone: 'warning', icon: Loader, spin: true },
-}
+import { runs } from '../data/runs.js'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -26,109 +21,6 @@ const STEP_TONE = {
   failed: 'danger',
   running: 'warning',
   pending: 'neutral',
-}
-
-const INITIAL_RUNS = [
-  {
-    id: 'run_1e44d0',
-    automation: 'Lead enrichment',
-    trigger: 'Webhook',
-    status: 'running',
-    started: 'Just now',
-    duration: '—',
-    steps: [
-      { name: 'Receive webhook', status: 'success', duration: '0.1s' },
-      { name: 'Enrich company record', status: 'running', duration: '…' },
-      { name: 'Write to Airtable', status: 'pending', duration: '—' },
-    ],
-  },
-  {
-    id: 'run_9a3f21',
-    automation: 'Inbound ticket triage',
-    trigger: 'Webhook',
-    status: 'success',
-    started: '2m ago',
-    duration: '1.8s',
-    steps: [
-      { name: 'Receive webhook', status: 'success', duration: '0.1s' },
-      { name: 'Classify with GPT-4o', status: 'success', duration: '1.2s' },
-      { name: 'Post to #support', status: 'success', duration: '0.5s' },
-    ],
-  },
-  {
-    id: 'run_5d8f1e',
-    automation: 'Refund detector',
-    trigger: 'Webhook',
-    status: 'failed',
-    started: '26m ago',
-    duration: '0.9s',
-    steps: [
-      { name: 'Receive webhook', status: 'success', duration: '0.1s' },
-      { name: 'Look up charge in Stripe', status: 'failed', duration: '0.8s' },
-      { name: 'Notify finance channel', status: 'pending', duration: '—' },
-    ],
-  },
-  {
-    id: 'run_7c02ba',
-    automation: 'Daily digest',
-    trigger: 'Schedule',
-    status: 'success',
-    started: '1h ago',
-    duration: '4.2s',
-    steps: [
-      { name: 'Collect yesterday’s runs', status: 'success', duration: '0.6s' },
-      { name: 'Summarise with GPT-4o', status: 'success', duration: '3.1s' },
-      { name: 'Send to Slack', status: 'success', duration: '0.5s' },
-    ],
-  },
-  {
-    id: 'run_6b91cf',
-    automation: 'Invoice reminders',
-    trigger: 'Schedule',
-    status: 'success',
-    started: '3h ago',
-    duration: '2.1s',
-    steps: [
-      { name: 'Query overdue invoices', status: 'success', duration: '0.4s' },
-      { name: 'Render email template', status: 'success', duration: '1.2s' },
-      { name: 'Send via Gmail', status: 'success', duration: '0.5s' },
-    ],
-  },
-  {
-    id: 'run_2f7a08',
-    automation: 'PR review bot',
-    trigger: 'Event',
-    status: 'success',
-    started: '5h ago',
-    duration: '12.4s',
-    steps: [
-      { name: 'Receive GitHub event', status: 'success', duration: '0.2s' },
-      { name: 'Fetch changed files', status: 'success', duration: '1.1s' },
-      { name: 'Post review comments', status: 'success', duration: '11.1s' },
-    ],
-  },
-  {
-    id: 'run_8d3e55',
-    automation: 'Churn signal scan',
-    trigger: 'Schedule',
-    status: 'failed',
-    started: '8h ago',
-    duration: '0.4s',
-    steps: [
-      { name: 'Query workspace events', status: 'success', duration: '0.3s' },
-      { name: 'Score accounts', status: 'failed', duration: '0.1s' },
-      { name: 'Update CRM', status: 'pending', duration: '—' },
-    ],
-  },
-]
-
-function RunStatusChip({ status }) {
-  const cfg = STATUS[status] ?? STATUS.running
-  return (
-    <StatusChip tone={cfg.tone} icon={cfg.icon} spin={cfg.spin}>
-      {cfg.label}
-    </StatusChip>
-  )
 }
 
 function RunDetails({ run }) {
@@ -166,9 +58,7 @@ export default function Runs() {
   const [expanded, setExpanded] = useState(null)
 
   const visible =
-    filter === 'all'
-      ? INITIAL_RUNS
-      : INITIAL_RUNS.filter((r) => r.status === filter)
+    filter === 'all' ? runs : runs.filter((r) => r.status === filter)
 
   const toggle = (id) => setExpanded((prev) => (prev === id ? null : id))
 
