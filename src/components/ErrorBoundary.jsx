@@ -18,8 +18,11 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center p-lg bg-canvas-soft">
-          <div className="max-w-[420px] w-full bg-canvas rounded-lg shadow-level-5 p-xl text-center">
-            <p className="text-caption font-mono text-mute uppercase tracking-[0.08em]">
+          <div
+            role="alert"
+            className="max-w-[420px] w-full bg-canvas rounded-lg shadow-level-5 p-xl text-center"
+          >
+            <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
               Error
             </p>
             <h1 className="mt-xxs text-display-md font-semibold text-ink">

@@ -14,12 +14,37 @@ const NAV_ITEMS = [
   { id: 'integrations', label: 'Integrations', icon: Plug },
 ]
 
+const SETTINGS_ITEM = { id: 'settings', label: 'Settings', icon: Settings }
+
+function NavRow({ item, active }) {
+  const Icon = item.icon
+  return (
+    <a
+      href={`#${item.id}`}
+      aria-current={active ? 'page' : undefined}
+      className={`relative w-full flex items-center gap-sm px-sm h-10 rounded-sm text-body-sm font-medium text-left transition-colors ${
+        active
+          ? 'bg-canvas-soft-2 text-ink'
+          : 'text-body hover:bg-canvas-soft-2 hover:text-ink'
+      }`}
+    >
+      {active && (
+        <span
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-ink"
+          aria-hidden="true"
+        />
+      )}
+      <Icon size={16} className="shrink-0" />
+      <span>{item.label}</span>
+    </a>
+  )
+}
+
 export default function Sidebar({ currentView }) {
-  const settingsActive = currentView === 'settings'
   return (
     <aside
       className="hidden sm:flex flex-col w-[240px] shrink-0 bg-canvas border-r border-hairline sticky top-0 h-screen"
-      aria-label="Primary navigation"
+      aria-label="Sidebar"
     >
       <div className="h-16 px-md flex items-center border-b border-hairline shrink-0">
         <a
@@ -33,54 +58,21 @@ export default function Sidebar({ currentView }) {
         </a>
       </div>
 
-      <nav className="flex-1 px-sm py-md space-y-xxs overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon
-          const active = currentView === item.id
-          return (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              aria-current={active ? 'page' : undefined}
-              className={`relative w-full flex items-center gap-sm px-sm h-10 rounded-sm text-body-sm font-medium text-left transition-colors ${
-                active
-                  ? 'bg-canvas-soft-2 text-ink'
-                  : 'text-body hover:bg-canvas-soft-2 hover:text-ink'
-              }`}
-            >
-              {active && (
-                <span
-                  className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-ink"
-                  aria-hidden="true"
-                />
-              )}
-              <Icon size={16} className="shrink-0" />
-              <span>{item.label}</span>
-            </a>
-          )
-        })}
+      <nav
+        className="flex-1 px-sm py-md space-y-xxs overflow-y-auto"
+        aria-label="Primary"
+      >
+        {NAV_ITEMS.map((item) => (
+          <NavRow key={item.id} item={item} active={currentView === item.id} />
+        ))}
       </nav>
 
-      <div className="px-sm py-md border-t border-hairline shrink-0">
-        <a
-          href="#settings"
-          aria-current={settingsActive ? 'page' : undefined}
-          className={`relative w-full flex items-center gap-sm px-sm h-10 rounded-sm text-body-sm font-medium text-left transition-colors ${
-            settingsActive
-              ? 'bg-canvas-soft-2 text-ink'
-              : 'text-body hover:bg-canvas-soft-2 hover:text-ink'
-          }`}
-        >
-          {settingsActive && (
-            <span
-              className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-ink"
-              aria-hidden="true"
-            />
-          )}
-          <Settings size={16} className="shrink-0" />
-          <span>Settings</span>
-        </a>
-      </div>
+      <nav
+        className="px-sm py-md border-t border-hairline shrink-0"
+        aria-label="Account"
+      >
+        <NavRow item={SETTINGS_ITEM} active={currentView === 'settings'} />
+      </nav>
     </aside>
   )
 }
