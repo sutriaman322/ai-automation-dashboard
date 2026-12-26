@@ -53,12 +53,18 @@ function RunDetails({ run }) {
   )
 }
 
-export default function Runs() {
+export default function Runs({ query = '' }) {
   const [filter, setFilter] = useState('all')
   const [expanded, setExpanded] = useState(null)
+  const q = query.trim().toLowerCase()
 
-  const visible =
-    filter === 'all' ? runs : runs.filter((r) => r.status === filter)
+  const visible = runs.filter((r) => {
+    if (filter !== 'all' && r.status !== filter) return false
+    if (q && !`${r.automation} ${r.id}`.toLowerCase().includes(q)) {
+      return false
+    }
+    return true
+  })
 
   const toggle = (id) => setExpanded((prev) => (prev === id ? null : id))
 
@@ -80,7 +86,11 @@ export default function Runs() {
       />
 
       {visible.length === 0 ? (
-        <EmptyState>No runs match this filter.</EmptyState>
+        <EmptyState>
+          {q
+            ? `No runs match "${query.trim()}".`
+            : 'No runs match this filter.'}
+        </EmptyState>
       ) : (
         <>
           <div className={`${CARD} hidden sm:block overflow-hidden`}>

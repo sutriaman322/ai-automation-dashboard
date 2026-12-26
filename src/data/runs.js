@@ -1,8 +1,10 @@
 // Seed execution history, newest first. Shared by the Runs page and the
-// Overview page so both read the same list.
+// Overview page so both read the same list. `automationId` joins to
+// data/automations.js by id — names are display text only.
 export const runs = [
   {
     id: 'run_1e44d0',
+    automationId: 'auto_lead_enrichment',
     automation: 'Lead enrichment',
     trigger: 'Webhook',
     status: 'running',
@@ -16,6 +18,7 @@ export const runs = [
   },
   {
     id: 'run_9a3f21',
+    automationId: 'auto_ticket_triage',
     automation: 'Inbound ticket triage',
     trigger: 'Webhook',
     status: 'success',
@@ -29,6 +32,7 @@ export const runs = [
   },
   {
     id: 'run_5d8f1e',
+    automationId: 'auto_refund_detector',
     automation: 'Refund detector',
     trigger: 'Webhook',
     status: 'failed',
@@ -42,6 +46,7 @@ export const runs = [
   },
   {
     id: 'run_7c02ba',
+    automationId: 'auto_daily_digest',
     automation: 'Daily digest',
     trigger: 'Schedule',
     status: 'success',
@@ -55,6 +60,7 @@ export const runs = [
   },
   {
     id: 'run_6b91cf',
+    automationId: 'auto_invoice_reminders',
     automation: 'Invoice reminders',
     trigger: 'Schedule',
     status: 'success',
@@ -68,6 +74,7 @@ export const runs = [
   },
   {
     id: 'run_2f7a08',
+    automationId: 'auto_pr_review',
     automation: 'PR review bot',
     trigger: 'Event',
     status: 'success',
@@ -81,6 +88,7 @@ export const runs = [
   },
   {
     id: 'run_8d3e55',
+    automationId: 'auto_churn_scan',
     automation: 'Churn signal scan',
     trigger: 'Schedule',
     status: 'failed',

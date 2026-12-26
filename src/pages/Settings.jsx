@@ -68,23 +68,17 @@ function Switch({ label, description, checked, onChange }) {
   )
 }
 
-export default function Settings() {
+export default function Settings({ settings, onChange }) {
   const [activeId, setActiveId] = useState(null)
-  const [profile, setProfile] = useState({
-    name: 'Alex Rivera',
-    email: 'alex@autoflow.io',
-  })
-  const [prefs, setPrefs] = useState({
-    runFailures: true,
-    weeklyDigest: false,
-    productUpdates: true,
-  })
-  const [twoFactor, setTwoFactor] = useState(false)
+  const { profile, prefs, twoFactor } = settings
 
   const active = SECTIONS.find((s) => s.id === activeId) ?? null
 
   const setPref = (key) => (value) =>
-    setPrefs((prev) => ({ ...prev, [key]: value }))
+    onChange((prev) => ({
+      ...prev,
+      prefs: { ...prev.prefs, [key]: value },
+    }))
 
   let body = null
 
@@ -100,7 +94,10 @@ export default function Settings() {
             type="text"
             value={profile.name}
             onChange={(e) =>
-              setProfile((p) => ({ ...p, name: e.target.value }))
+              onChange((prev) => ({
+                ...prev,
+                profile: { ...prev.profile, name: e.target.value },
+              }))
             }
             className={`${FIELD} h-10`}
             autoComplete="name"
@@ -115,7 +112,10 @@ export default function Settings() {
             type="email"
             value={profile.email}
             onChange={(e) =>
-              setProfile((p) => ({ ...p, email: e.target.value }))
+              onChange((prev) => ({
+                ...prev,
+                profile: { ...prev.profile, email: e.target.value },
+              }))
             }
             className={`${FIELD} h-10`}
             autoComplete="email"
@@ -153,7 +153,9 @@ export default function Settings() {
           label="Two-factor authentication"
           description="Require a one-time code when signing in."
           checked={twoFactor}
-          onChange={setTwoFactor}
+          onChange={(value) =>
+            onChange((prev) => ({ ...prev, twoFactor: value }))
+          }
         />
         <div className="rounded-sm border border-hairline p-md">
           <p className="text-body-sm font-medium text-ink">API tokens</p>

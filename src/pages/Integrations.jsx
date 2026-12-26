@@ -11,8 +11,9 @@ import {
   CARD,
 } from '../components/ui/styles.js'
 
-export default function Integrations({ items, onToggle }) {
+export default function Integrations({ items, onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
+  const q = query.trim().toLowerCase()
 
   const categories = [
     'all',
@@ -22,8 +23,19 @@ export default function Integrations({ items, onToggle }) {
     id: cat,
     label: cat === 'all' ? 'All' : cat,
   }))
-  const visible =
-    filter === 'all' ? items : items.filter((i) => i.category === filter)
+
+  const visible = items.filter((i) => {
+    if (filter !== 'all' && i.category !== filter) return false
+    if (
+      q &&
+      !`${i.name} ${i.description} ${i.category}`
+        .toLowerCase()
+        .includes(q)
+    ) {
+      return false
+    }
+    return true
+  })
 
   return (
     <div className="space-y-lg">
@@ -92,7 +104,11 @@ export default function Integrations({ items, onToggle }) {
       </div>
 
       {visible.length === 0 && (
-        <EmptyState>No integrations in this category.</EmptyState>
+        <EmptyState>
+          {q
+            ? `No integrations match "${query.trim()}".`
+            : 'No integrations in this category.'}
+        </EmptyState>
       )}
     </div>
   )

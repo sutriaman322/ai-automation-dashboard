@@ -13,11 +13,17 @@ const FILTERS = [
   { id: 'paused', label: 'Paused' },
 ]
 
-export default function Automations({ items, onToggle }) {
+export default function Automations({ items, onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
+  const q = query.trim().toLowerCase()
 
-  const visible =
-    filter === 'all' ? items : items.filter((i) => i.status === filter)
+  const visible = items.filter((i) => {
+    if (filter !== 'all' && i.status !== filter) return false
+    if (q && !`${i.name} ${i.description}`.toLowerCase().includes(q)) {
+      return false
+    }
+    return true
+  })
 
   return (
     <div className="space-y-lg">
@@ -37,7 +43,11 @@ export default function Automations({ items, onToggle }) {
       />
 
       {visible.length === 0 ? (
-        <EmptyState>No automations match this filter.</EmptyState>
+        <EmptyState>
+          {q
+            ? `No automations match "${query.trim()}".`
+            : 'No automations match this filter.'}
+        </EmptyState>
       ) : (
         <ul className="space-y-sm">
           {visible.map((a) => {

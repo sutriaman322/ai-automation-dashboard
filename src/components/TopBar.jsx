@@ -40,7 +40,12 @@ const INITIAL_NOTIFICATIONS = [
   },
 ]
 
-export default function TopBar({ currentView, onNewAutomation }) {
+export default function TopBar({
+  currentView,
+  onNewAutomation,
+  query = '',
+  onQueryChange,
+}) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
   const unreadCount = notifications.filter((n) => !n.read).length
@@ -98,8 +103,10 @@ export default function TopBar({ currentView, onNewAutomation }) {
           <input
             ref={searchRef}
             type="search"
-            aria-label="Search automations"
-            placeholder="Search automations..."
+            aria-label="Search"
+            placeholder="Search..."
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
             className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
           />
           <kbd className="hidden lg:inline-flex items-center rounded-xs border border-hairline px-[4px] text-caption font-mono text-mute">

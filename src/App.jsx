@@ -21,6 +21,12 @@ const VIEW_IDS = [
   'settings',
 ]
 
+const INITIAL_SETTINGS = {
+  profile: { name: 'Alex Rivera', email: 'alex@autoflow.io' },
+  prefs: { runFailures: true, weeklyDigest: false, productUpdates: true },
+  twoFactor: false,
+}
+
 function getViewFromHash() {
   if (typeof window === 'undefined') return 'overview'
   const hash = window.location.hash.replace('#', '')
@@ -30,15 +36,18 @@ function getViewFromHash() {
 export default function App() {
   const [view, setView] = useState(getViewFromHash)
   const [newAutoOpen, setNewAutoOpen] = useState(false)
-  // Both lists are lifted so state survives navigation — pages unmount on
-  // every route change, which reset them to seed data before.
+  const [query, setQuery] = useState('')
+  // Lists and settings are lifted so state survives navigation — pages
+  // unmount on every route change, which reset them to seed data before.
   const [integrations, setIntegrations] = useState(initialIntegrations)
   const [automations, setAutomations] = useState(initialAutomations)
+  const [settings, setSettings] = useState(INITIAL_SETTINGS)
 
   useEffect(() => {
     const onHash = () => {
       setView(getViewFromHash())
       setNewAutoOpen(false)
+      setQuery('')
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -52,6 +61,7 @@ export default function App() {
       window.location.hash = v
     }
     setNewAutoOpen(false)
+    setQuery('')
   }
 
   const toggleIntegration = (id) =>
@@ -89,23 +99,31 @@ export default function App() {
   switch (view) {
     case 'automations':
       content = (
-        <Automations items={automations} onToggle={toggleAutomation} />
+        <Automations
+          items={automations}
+          onToggle={toggleAutomation}
+          query={query}
+        />
       )
       break
     case 'runs':
-      content = <Runs />
+      content = <Runs query={query} />
       break
     case 'integrations':
       content = (
-        <Integrations items={integrations} onToggle={toggleIntegration} />
+        <Integrations
+          items={integrations}
+          onToggle={toggleIntegration}
+          query={query}
+        />
       )
       break
     case 'settings':
-      content = <Settings />
+      content = <Settings settings={settings} onChange={setSettings} />
       break
     case 'overview':
     default:
-      content = <Overview items={automations} />
+      content = <Overview items={automations} query={query} />
       break
   }
 
@@ -114,6 +132,8 @@ export default function App() {
       <AppShell
         currentView={view}
         onNewAutomation={() => setNewAutoOpen(true)}
+        query={query}
+        onQueryChange={setQuery}
       >
         {content}
       </AppShell>
