@@ -1,4 +1,6 @@
-import { Search, Bell, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Search, Bell, Plus, Zap, AlertCircle, GitBranch } from 'lucide-react'
+import NotificationsMenu from './NotificationsMenu.jsx'
 
 const TITLES = {
   overview: 'Overview',
@@ -8,7 +10,80 @@ const TITLES = {
   settings: 'Settings',
 }
 
+const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'n1',
+    kind: 'success',
+    icon: Zap,
+    title: 'Automation deployed',
+    body: 'Inbound ticket triage was published to production.',
+    time: '2m ago',
+    read: false,
+  },
+  {
+    id: 'n2',
+    kind: 'warning',
+    icon: AlertCircle,
+    title: 'Run failed',
+    body: 'Refund detector — run_5d8f1e exited with code 1.',
+    time: '26m ago',
+    read: false,
+  },
+  {
+    id: 'n3',
+    kind: 'info',
+    icon: GitBranch,
+    title: 'New integration available',
+    body: 'PostgreSQL is now supported in Integrations.',
+    time: '1h ago',
+    read: true,
+  },
+]
+
 export default function TopBar({ currentView, onNewAutomation }) {
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
+  const unreadCount = notifications.filter((n) => !n.read).length
+  const searchRef = useRef(null)
+  const notifWrapRef = useRef(null)
+
+  // Cmd/Ctrl+K focuses the search input.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+        searchRef.current?.select?.()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Close the notifications panel on outside click or Escape.
+  useEffect(() => {
+    if (!notifOpen) return
+    const onClick = (e) => {
+      if (!notifWrapRef.current?.contains(e.target)) setNotifOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setNotifOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [notifOpen])
+
+  const markRead = (id) =>
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+    )
+  const markAllRead = () =>
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+
   return (
     <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-hairline pt-[env(safe-area-inset-top,0px)]">
       <div className="h-16 px-md sm:px-lg flex items-center gap-sm">
@@ -19,6 +94,7 @@ export default function TopBar({ currentView, onNewAutomation }) {
         <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute">
           <Search size={14} className="shrink-0" />
           <input
+            ref={searchRef}
             type="search"
             placeholder="Search automations..."
             className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
@@ -28,13 +104,37 @@ export default function TopBar({ currentView, onNewAutomation }) {
           </kbd>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm text-body hover:bg-canvas-soft-2 transition-colors"
-          aria-label="Notifications"
-        >
-          <Bell size={16} />
-        </button>
+        <div className="relative" ref={notifWrapRef}>
+          <button
+            type="button"
+            onClick={() => setNotifOpen((v) => !v)}
+            aria-expanded={notifOpen}
+            aria-controls={notifOpen ? 'notifications-panel' : undefined}
+            aria-label={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : 'Notifications'
+            }
+            className="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm text-body hover:bg-canvas-soft-2 transition-colors"
+          >
+            <Bell size={16} />
+            {unreadCount > 0 && (
+              <span
+                className="absolute top-2 right-2 sm:top-1.5 sm:right-1.5 w-[6px] h-[6px] rounded-full bg-error"
+                aria-hidden="true"
+              />
+            )}
+          </button>
+
+          {notifOpen && (
+            <NotificationsMenu
+              items={notifications}
+              onMarkRead={markRead}
+              onMarkAllRead={markAllRead}
+              onClose={() => setNotifOpen(false)}
+            />
+          )}
+        </div>
 
         <button
           type="button"
