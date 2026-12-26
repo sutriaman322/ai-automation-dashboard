@@ -1,28 +1,19 @@
-import { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import { integrations as initialIntegrations } from '../data/integrations.js'
 
-export default function Integrations() {
-  const [items, setItems] = useState(initialIntegrations)
+export default function Integrations({ items, onToggle }) {
   const [filter, setFilter] = useState('all')
 
   const categories = [
     'all',
-    ...Array.from(new Set(initialIntegrations.map((i) => i.category))),
+    ...Array.from(new Set(items.map((i) => i.category))),
   ]
   const visible =
     filter === 'all' ? items : items.filter((i) => i.category === filter)
 
-  const toggleConnection = (id) => {
-    setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, connected: !i.connected } : i)),
-    )
-  }
-
   return (
     <div className="space-y-lg">
       <header>
-        <p className="text-caption font-mono text-mute uppercase tracking-[0.08em]">
+        <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
           Connections
         </p>
         <h2 className="mt-xxs text-display-lg font-semibold text-ink">
@@ -35,8 +26,8 @@ export default function Integrations() {
 
       <div
         className="flex flex-wrap items-center gap-xs"
-        role="tablist"
-        aria-label="Filter by category"
+        role="group"
+        aria-label="Filter integrations by category"
       >
         {categories.map((cat) => {
           const active = filter === cat
@@ -44,8 +35,7 @@ export default function Integrations() {
             <button
               key={cat}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setFilter(cat)}
               className={`h-8 px-sm rounded-full text-body-sm font-medium transition-colors ${
                 active
@@ -58,6 +48,10 @@ export default function Integrations() {
           )
         })}
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        {visible.length} integrations shown
+      </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
         {visible.map((item) => {
@@ -90,13 +84,13 @@ export default function Integrations() {
               </p>
 
               <div className="mt-lg pt-md border-t border-hairline flex items-center justify-between gap-sm">
-                <span className="text-caption text-mute font-mono">
+                <span className="text-caption text-body font-mono">
                   {item.category}
                 </span>
                 {item.connected ? (
                   <button
                     type="button"
-                    onClick={() => toggleConnection(item.id)}
+                    onClick={() => onToggle(item.id)}
                     className="inline-flex items-center h-8 px-sm rounded-sm text-body-sm font-medium text-ink bg-canvas border border-hairline hover:bg-canvas-soft-2 transition-colors"
                   >
                     Disconnect
@@ -104,7 +98,7 @@ export default function Integrations() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => toggleConnection(item.id)}
+                    onClick={() => onToggle(item.id)}
                     className="inline-flex items-center gap-xxs h-8 px-sm rounded-sm text-body-sm font-medium text-on-primary bg-ink hover:opacity-90 transition-opacity"
                   >
                     <Plus size={12} strokeWidth={2.5} />
@@ -118,7 +112,7 @@ export default function Integrations() {
       </div>
 
       {visible.length === 0 && (
-        <div className="bg-canvas rounded-md shadow-level-2 p-xl text-center text-body-sm text-mute">
+        <div className="bg-canvas rounded-md shadow-level-2 p-xl text-center text-body-sm text-body">
           No integrations in this category.
         </div>
       )}

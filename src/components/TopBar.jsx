@@ -86,16 +86,19 @@ export default function TopBar({ currentView, onNewAutomation }) {
 
   return (
     <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-hairline pt-[env(safe-area-inset-top,0px)]">
-      <div className="h-16 px-md sm:px-lg flex items-center gap-sm">
+      {/* relative here, not on the bell wrapper, so the panel anchors to the
+          row's right edge and stays on screen at 375px. */}
+      <div className="relative h-16 px-md sm:px-lg flex items-center gap-sm">
         <h1 className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
           {TITLES[currentView] ?? 'Overview'}
         </h1>
 
-        <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute">
+        <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
           <Search size={14} className="shrink-0" />
           <input
             ref={searchRef}
             type="search"
+            aria-label="Search automations"
             placeholder="Search automations..."
             className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
           />
@@ -104,7 +107,7 @@ export default function TopBar({ currentView, onNewAutomation }) {
           </kbd>
         </div>
 
-        <div className="relative" ref={notifWrapRef}>
+        <div ref={notifWrapRef}>
           <button
             type="button"
             onClick={() => setNotifOpen((v) => !v)}
@@ -139,6 +142,7 @@ export default function TopBar({ currentView, onNewAutomation }) {
         <button
           type="button"
           onClick={onNewAutomation}
+          aria-label="New automation"
           className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
         >
           <Plus size={14} strokeWidth={2.5} />

@@ -7,6 +7,7 @@ import Automations from './pages/Automations.jsx'
 import Runs from './pages/Runs.jsx'
 import Integrations from './pages/Integrations.jsx'
 import Settings from './pages/Settings.jsx'
+import { integrations as initialIntegrations } from './data/integrations.js'
 
 const VIEWS = {
   overview: Overview,
@@ -25,6 +26,9 @@ function getViewFromHash() {
 export default function App() {
   const [view, setView] = useState(getViewFromHash)
   const [newAutoOpen, setNewAutoOpen] = useState(false)
+  // Lifted out of Integrations so connect state survives navigation. The page
+  // unmounts on every route change, which reset it to the seed data before.
+  const [integrations, setIntegrations] = useState(initialIntegrations)
 
   useEffect(() => {
     const onHash = () => {
@@ -45,6 +49,11 @@ export default function App() {
     setNewAutoOpen(false)
   }
 
+  const toggleIntegration = (id) =>
+    setIntegrations((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, connected: !i.connected } : i)),
+    )
+
   const handleCreateAutomation = (data) => {
     // Persisting to the Automations list would require lifting that state here.
     // For now we log and navigate to the Automations view.
@@ -61,7 +70,11 @@ export default function App() {
         currentView={view}
         onNewAutomation={() => setNewAutoOpen(true)}
       >
-        <View />
+        {view === 'integrations' ? (
+          <Integrations items={integrations} onToggle={toggleIntegration} />
+        ) : (
+          <View />
+        )}
       </AppShell>
       <NewAutomationModal
         open={newAutoOpen}

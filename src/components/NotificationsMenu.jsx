@@ -15,8 +15,9 @@ export default function NotificationsMenu({
   return (
     <div
       id="notifications-panel"
+      role="region"
       aria-label="Notifications"
-      className="absolute right-0 mt-xs w-[320px] max-w-[calc(100vw-2rem)] bg-canvas rounded-md shadow-level-5 border border-hairline overflow-hidden z-30"
+      className="absolute right-0 top-full mt-xs w-[320px] max-w-[calc(100vw-2rem)] bg-canvas rounded-md shadow-level-5 border border-hairline overflow-hidden z-30"
     >
       <div className="flex items-center justify-between px-md h-12 border-b border-hairline">
         <div className="flex items-center gap-xs">
@@ -40,7 +41,7 @@ export default function NotificationsMenu({
       </div>
 
       {items.length === 0 ? (
-        <div className="px-md py-lg text-center text-body-sm text-mute">
+        <div className="px-md py-lg text-center text-body-sm text-body">
           You are all caught up.
         </div>
       ) : (
@@ -79,7 +80,7 @@ export default function NotificationsMenu({
                     <span className="block text-body-sm text-body line-clamp-2">
                       {item.body}
                     </span>
-                    <span className="block mt-xxs text-caption text-mute font-mono">
+                    <span className="block mt-xxs text-caption text-body font-mono">
                       {item.time}
                     </span>
                   </span>

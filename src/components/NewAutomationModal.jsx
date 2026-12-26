@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
 
+const FIELD_BASE =
+  'w-full px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute transition-colors focus:border-ink'
+
 export default function NewAutomationModal({ open, onClose, onCreate }) {
   const [name, setName] = useState('')
   const [trigger, setTrigger] = useState('webhook')
@@ -46,9 +49,10 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Inbound ticket triage"
-            className="w-full h-10 px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute focus:outline-none"
+            className={`${FIELD_BASE} h-10`}
             required
             autoComplete="off"
+            data-autofocus
           />
         </div>
 
@@ -63,7 +67,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
             id="auto-trigger"
             value={trigger}
             onChange={(e) => setTrigger(e.target.value)}
-            className="w-full h-10 px-sm rounded-sm border border-hairline bg-canvas text-body-sm text-ink focus:outline-none"
+            className={`${FIELD_BASE} h-10`}
           >
             <option value="webhook">Webhook</option>
             <option value="schedule">Schedule</option>
@@ -85,7 +89,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What should this automation do?"
             rows={3}
-            className="w-full px-sm py-xs rounded-sm border border-hairline bg-canvas text-body-sm text-ink placeholder:text-mute focus:outline-none resize-none"
+            className={`${FIELD_BASE} py-xs resize-none`}
           />
         </div>
 

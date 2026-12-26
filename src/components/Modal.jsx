@@ -1,24 +1,38 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export default function Modal({ open, onClose, title, children }) {
   const dialogRef = useRef(null)
+  const titleId = useId()
+  const onCloseRef = useRef(onClose)
+
+  // Track the latest onClose without re-running the open/close effect below.
+  // Callers pass an inline arrow, so a [open, onClose] dependency re-runs the
+  // trap on every parent render and steals focus on every keystroke.
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
 
+    const dialog = dialogRef.current
     const prevActive = document.activeElement
 
     const handleKey = (e) => {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current?.()
         return
       }
       if (e.key === 'Tab') {
-        const focusable = dialogRef.current?.querySelectorAll(
-          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-        )
-        if (!focusable || focusable.length === 0) return
+        const focusable = dialog?.querySelectorAll(FOCUSABLE)
+        if (!focusable || focusable.length === 0) {
+          e.preventDefault()
+          return
+        }
         const first = focusable[0]
         const last = focusable[focusable.length - 1]
         if (e.shiftKey && document.activeElement === first) {
@@ -35,17 +49,17 @@ export default function Modal({ open, onClose, title, children }) {
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const firstFocusable = dialogRef.current?.querySelector(
-      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-    )
-    firstFocusable?.focus?.()
+    const initial =
+      dialog?.querySelector('[data-autofocus]') ??
+      dialog?.querySelector(FOCUSABLE)
+    initial?.focus?.()
 
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = prevOverflow
       prevActive?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 
@@ -54,7 +68,7 @@ export default function Modal({ open, onClose, title, children }) {
       className="fixed inset-0 z-50 flex items-center justify-center p-md"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
     >
       <div
         className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
@@ -67,7 +81,7 @@ export default function Modal({ open, onClose, title, children }) {
       >
         <div className="flex items-start justify-between gap-sm mb-lg">
           <h2
-            id="modal-title"
+            id={titleId}
             className="text-display-sm font-semibold text-ink"
           >
             {title}

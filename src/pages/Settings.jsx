@@ -36,7 +36,7 @@ export default function Settings() {
   return (
     <div className="space-y-lg">
       <header>
-        <p className="text-caption font-mono text-mute uppercase tracking-[0.08em]">
+        <p className="text-caption font-mono text-body uppercase tracking-[0.08em]">
           Account
         </p>
         <h2 className="mt-xxs text-display-lg font-semibold text-ink">
@@ -67,7 +67,7 @@ export default function Settings() {
                 <span className="block text-body-md font-semibold text-ink">
                   {s.label}
                 </span>
-                <span className="block text-body-sm text-mute">
+                <span className="block text-body-sm text-body">
                   {s.description}
                 </span>
               </span>
@@ -82,7 +82,7 @@ export default function Settings() {
         title={active ? `${active.label}.` : ''}
       >
         <p className="text-body-sm text-body">{active?.description}</p>
-        <p className="mt-md text-body-sm text-mute">
+        <p className="mt-md text-body-sm text-body">
           This section is not yet implemented in this demo.
         </p>
         <div className="mt-lg flex justify-end">
