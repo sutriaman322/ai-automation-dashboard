@@ -77,11 +77,11 @@ export default function Runs({ query = '' }) {
     return true
   })
 
-  // A row expanded under "All" can vanish when the filter narrows; clear the
-  // selection so it does not reappear expanded when the filter widens again.
+  // A row expanded under "All" can vanish when the filter or the search
+  // narrows; clear the selection so it does not reappear expanded later.
   useEffect(() => {
     setExpanded(null)
-  }, [filter])
+  }, [filter, query])
 
   const toggle = (id) => setExpanded((prev) => (prev === id ? null : id))
 
@@ -215,9 +215,9 @@ export default function Runs({ query = '' }) {
                   <div className="p-md">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
-                        <h3 className="text-body-sm font-medium text-ink truncate">
+                        <h2 className="text-body-sm font-medium text-ink truncate">
                           {run.automation}
-                        </h3>
+                        </h2>
                         <p className="mt-xxs font-mono text-caption text-body truncate">
                           {run.id} · {run.started}
                         </p>

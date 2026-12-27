@@ -84,12 +84,12 @@ export default function Overview({ items, query = '' }) {
           aria-labelledby="overview-automations"
         >
           <div className="px-lg py-md border-b border-hairline flex items-center justify-between gap-sm">
-            <h3
+            <h2
               id="overview-automations"
               className="text-body-md font-semibold text-ink"
             >
               Automations
-            </h3>
+            </h2>
             <a
               href="#automations"
               className="text-caption font-medium text-body hover:text-ink transition-colors"
@@ -138,12 +138,12 @@ export default function Overview({ items, query = '' }) {
           aria-labelledby="overview-activity"
         >
           <div className="px-lg py-md border-b border-hairline flex items-center justify-between gap-sm">
-            <h3
+            <h2
               id="overview-activity"
               className="text-body-md font-semibold text-ink"
             >
               Recent activity
-            </h3>
+            </h2>
             <a
               href="#runs"
               className="text-caption font-medium text-body hover:text-ink transition-colors"

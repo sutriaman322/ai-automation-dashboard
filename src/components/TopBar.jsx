@@ -94,9 +94,11 @@ export default function TopBar({
       {/* relative here, not on the bell wrapper, so the panel anchors to the
           row's right edge and stays on screen at 375px. */}
       <div className="relative h-16 px-md sm:px-lg flex items-center gap-sm">
-        <h1 className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
+        {/* The page's real title is the <h1> in PageHeader. This is the
+            nav-bar label, so it must not be a heading. */}
+        <p className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
           {TITLES[currentView] ?? 'Overview'}
-        </h1>
+        </p>
 
         <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
           <Search size={14} className="shrink-0" />

@@ -87,9 +87,9 @@ export default function Automations({ items, onToggle, query = '' }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
-                        <h3 className="text-body-md font-semibold text-ink truncate">
+                        <h2 className="text-body-md font-semibold text-ink truncate">
                           {a.name}
-                        </h3>
+                        </h2>
                         <p className="mt-xxs text-body-sm text-body">
                           {a.description}
                         </p>

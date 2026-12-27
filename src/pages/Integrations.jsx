@@ -77,9 +77,9 @@ export default function Integrations({ items, onToggle, query = '' }) {
                   )}
                 </div>
 
-                <h3 className="mt-md text-body-md font-semibold text-ink">
+                <h2 className="mt-md text-body-md font-semibold text-ink">
                   {item.name}
-                </h3>
+                </h2>
                 <p className="mt-xxs text-body-sm text-body flex-1">
                   {item.description}
                 </p>

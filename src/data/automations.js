@@ -8,8 +8,8 @@ import {
   TrendingDown,
 } from 'lucide-react'
 
-// Seed automations. Names line up with the `automation` field in
-// data/runs.js so Overview can join the two without a lookup table.
+// Seed automations. `id` joins to `automationId` in data/runs.js; `name` is
+// display text only and is never used as a key.
 export const automations = [
   {
     id: 'auto_lead_enrichment',
