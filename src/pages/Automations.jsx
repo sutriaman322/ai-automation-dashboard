@@ -18,33 +18,38 @@ const FILTERS = [
 const lastRunFor = (id) =>
   runs.find((r) => r.automationId === id)?.started ?? 'Never'
 
+// Extracted so the render filter and the focus-restore effect cannot drift.
+const matches = (item, filter, q) => {
+  if (filter !== 'all' && item.status !== filter) return false
+  if (q && !`${item.name} ${item.description}`.toLowerCase().includes(q)) {
+    return false
+  }
+  return true
+}
+
 export default function Automations({ items, onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
   const [toggledId, setToggledId] = useState(null)
   const filtersRef = useRef(null)
   const q = query.trim().toLowerCase()
 
-  const visible = items.filter((i) => {
-    if (filter !== 'all' && i.status !== filter) return false
-    if (q && !`${i.name} ${i.description}`.toLowerCase().includes(q)) {
-      return false
-    }
-    return true
-  })
+  const visible = items.filter((i) => matches(i, filter, q))
 
   // Pausing under the Active filter removes the card, taking the focused
   // button with it. Put focus back on the filter control rather than letting
-  // it fall to <body>.
+  // it fall to <body>. Depends on primitives and the stable `items` array —
+  // not on `visible`, which is rebuilt every render.
   useEffect(() => {
     if (!toggledId) return
-    const stillVisible = visible.some((v) => v.id === toggledId)
+    const toggled = items.find((i) => i.id === toggledId)
+    const stillVisible = toggled ? matches(toggled, filter, q) : false
     setToggledId(null)
     if (!stillVisible) {
       filtersRef.current
         ?.querySelector('button[aria-pressed="true"]')
         ?.focus()
     }
-  }, [toggledId, visible])
+  }, [toggledId, items, filter, q])
 
   const handleToggle = (id) => {
     setToggledId(id)

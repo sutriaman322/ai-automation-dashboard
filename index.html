@@ -10,6 +10,9 @@
     <title>AI Automation Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- DESIGN.md's two faces are proprietary; Inter and JetBrains Mono are the
+         documented substitutes. Weight 600 is the display ceiling — 700 is
+         never loaded. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
       rel="stylesheet"
@@ -20,7 +23,9 @@
         if (localStorage.getItem('autoflow-theme') === 'dark') {
           document.documentElement.classList.add('dark')
         }
-      } catch (e) {}
+      } catch (e) {
+        // Storage can throw in private browsing; light is the safe default.
+      }
     </script>
   </head>
   <body>
