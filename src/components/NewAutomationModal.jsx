@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import {
   BUTTON_CTA,
@@ -12,16 +12,19 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
   const [trigger, setTrigger] = useState('webhook')
   const [description, setDescription] = useState('')
 
-  const reset = () => {
+  // Reset when the dialog closes, wherever that happens. Modal's own close
+  // paths (Escape, backdrop, X, Cancel) reach onClose, but App also closes the
+  // dialog on navigation — its hashchange handler sets newAutoOpen to false
+  // without onClose ever running. Previously a name typed and then abandoned by
+  // clicking a nav link reappeared the next time the dialog opened, and
+  // submitting it created an automation the user thought they had discarded.
+  // Keying the reset to the prop closes that gap for any future close path too.
+  useEffect(() => {
+    if (open) return
     setName('')
     setTrigger('webhook')
     setDescription('')
-  }
-
-  const handleClose = () => {
-    reset()
-    onClose()
-  }
+  }, [open])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -32,12 +35,11 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
       trigger,
       description: description.trim(),
     })
-    reset()
     onClose()
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title="New automation.">
+    <Modal open={open} onClose={onClose} title="New automation.">
       <form onSubmit={handleSubmit} className="space-y-md">
         <div>
           <label htmlFor="auto-name" className={FIELD_LABEL}>
@@ -90,11 +92,15 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
         <div className="flex items-center justify-end gap-sm pt-sm">
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onClose}
             className={BUTTON_SECONDARY}
           >
             Cancel
           </button>
+          {/* Disabled is a visual state only — `required` on the name input is
+              what actually blocks submission, and it moves focus to the empty
+              field with a native message rather than failing silently. The
+              guard in handleSubmit covers the programmatic path. */}
           <button
             type="submit"
             disabled={!name.trim()}
