@@ -37,6 +37,12 @@ export default function Integrations({ items, onToggle, query = '' }) {
     return true
   })
 
+  let emptyMessage = 'No integrations yet.'
+  if (q) emptyMessage = `No integrations match "${query.trim()}".`
+  else if (filter !== 'all') {
+    emptyMessage = 'No integrations in this category.'
+  }
+
   return (
     <div className="space-y-lg">
       <PageHeader
@@ -54,61 +60,57 @@ export default function Integrations({ items, onToggle, query = '' }) {
         resultNoun="integrations"
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
-        {visible.map((item) => {
-          const Icon = item.icon
-          return (
-            <article key={item.id} className={`${CARD} p-lg flex flex-col`}>
-              <div className="flex items-start justify-between gap-sm">
-                <IconTile icon={Icon} />
-                {item.connected && (
-                  <StatusChip tone="success" icon={Check}>
-                    Connected
-                  </StatusChip>
-                )}
-              </div>
+      {visible.length === 0 ? (
+        <EmptyState>{emptyMessage}</EmptyState>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
+          {visible.map((item) => {
+            const Icon = item.icon
+            return (
+              <article key={item.id} className={`${CARD} p-lg flex flex-col`}>
+                <div className="flex items-start justify-between gap-sm">
+                  <IconTile icon={Icon} />
+                  {item.connected && (
+                    <StatusChip tone="success" icon={Check}>
+                      Connected
+                    </StatusChip>
+                  )}
+                </div>
 
-              <h3 className="mt-md text-body-md font-semibold text-ink">
-                {item.name}
-              </h3>
-              <p className="mt-xxs text-body-sm text-body flex-1">
-                {item.description}
-              </p>
+                <h3 className="mt-md text-body-md font-semibold text-ink">
+                  {item.name}
+                </h3>
+                <p className="mt-xxs text-body-sm text-body flex-1">
+                  {item.description}
+                </p>
 
-              <div className="mt-lg pt-md border-t border-hairline flex items-center justify-between gap-sm">
-                <span className="text-caption text-body font-mono">
-                  {item.category}
-                </span>
-                {item.connected ? (
-                  <button
-                    type="button"
-                    onClick={() => onToggle(item.id)}
-                    className={`${BUTTON_SECONDARY_SM} inline-flex items-center`}
-                  >
-                    Disconnect
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onToggle(item.id)}
-                    className={`${BUTTON_PRIMARY_SM} inline-flex items-center gap-xxs`}
-                  >
-                    <Plus size={12} strokeWidth={2.5} />
-                    Connect
-                  </button>
-                )}
-              </div>
-            </article>
-          )
-        })}
-      </div>
-
-      {visible.length === 0 && (
-        <EmptyState>
-          {q
-            ? `No integrations match "${query.trim()}".`
-            : 'No integrations in this category.'}
-        </EmptyState>
+                <div className="mt-lg pt-md border-t border-hairline flex items-center justify-between gap-sm">
+                  <span className="text-caption text-body">{item.category}</span>
+                  {item.connected ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggle(item.id)}
+                      aria-label={`Disconnect ${item.name}`}
+                      className={`${BUTTON_SECONDARY_SM} inline-flex items-center`}
+                    >
+                      Disconnect
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onToggle(item.id)}
+                      aria-label={`Connect ${item.name}`}
+                      className={`${BUTTON_PRIMARY_SM} inline-flex items-center gap-xxs`}
+                    >
+                      <Plus size={12} strokeWidth={2.5} aria-hidden="true" />
+                      Connect
+                    </button>
+                  )}
+                </div>
+              </article>
+            )
+          })}
+        </div>
       )}
     </div>
   )
