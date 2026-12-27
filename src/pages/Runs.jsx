@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import FilterPills from '../components/ui/FilterPills.jsx'
@@ -23,14 +23,23 @@ const STEP_TONE = {
   pending: 'neutral',
 }
 
+// Human labels for the sr-only step status. The raw machine value is
+// lowercase and appears nowhere else in the UI.
+const STEP_STATUS_LABEL = {
+  success: 'Success',
+  failed: 'Failed',
+  running: 'Running',
+  pending: 'Pending',
+}
+
 function RunDetails({ run }) {
   return (
     <div>
       <p className={EYEBROW}>Steps</p>
       <ul className="mt-xs space-y-xs">
-        {run.steps.map((step) => (
+        {run.steps.map((step, index) => (
           <li
-            key={step.name}
+            key={`${step.name}-${index}`}
             className="flex items-center justify-between gap-sm text-body-sm"
           >
             <span className="flex items-center gap-xs min-w-0">
@@ -41,7 +50,9 @@ function RunDetails({ run }) {
                 aria-hidden="true"
               />
               <span className="text-ink truncate">{step.name}</span>
-              <span className="sr-only">{step.status}</span>
+              <span className="sr-only">
+                {STEP_STATUS_LABEL[step.status] ?? step.status}
+              </span>
             </span>
             <span className="font-mono text-caption text-body shrink-0">
               {step.duration}
@@ -66,7 +77,17 @@ export default function Runs({ query = '' }) {
     return true
   })
 
+  // A row expanded under "All" can vanish when the filter narrows; clear the
+  // selection so it does not reappear expanded when the filter widens again.
+  useEffect(() => {
+    setExpanded(null)
+  }, [filter])
+
   const toggle = (id) => setExpanded((prev) => (prev === id ? null : id))
+
+  let emptyMessage = 'No runs yet.'
+  if (q) emptyMessage = `No runs match "${query.trim()}".`
+  else if (filter !== 'all') emptyMessage = 'No runs match this filter.'
 
   return (
     <div className="space-y-lg">
@@ -86,19 +107,13 @@ export default function Runs({ query = '' }) {
       />
 
       {visible.length === 0 ? (
-        <EmptyState>
-          {q
-            ? `No runs match "${query.trim()}".`
-            : 'No runs match this filter.'}
-        </EmptyState>
+        <EmptyState>{emptyMessage}</EmptyState>
       ) : (
         <>
           <div className={`${CARD} hidden sm:block overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <caption className="sr-only">
-                  Recent automation runs
-                </caption>
+                <caption className="sr-only">Automation runs</caption>
                 <thead>
                   <tr className="border-b border-hairline bg-canvas-soft">
                     <th
@@ -159,9 +174,9 @@ export default function Runs({ query = '' }) {
                               aria-controls={
                                 open ? `run-details-${run.id}` : undefined
                               }
-                              aria-label={`${
-                                open ? 'Hide' : 'Show'
-                              } steps for run ${run.id}`}
+                              aria-label={`${open ? 'Hide' : 'Show'} steps for ${
+                                run.automation
+                              } (${run.id})`}
                               className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-body hover:bg-canvas-soft-2 hover:text-ink transition-colors"
                             >
                               <ChevronDown
@@ -200,9 +215,9 @@ export default function Runs({ query = '' }) {
                   <div className="p-md">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
-                        <p className="text-body-sm font-medium text-ink truncate">
+                        <h3 className="text-body-sm font-medium text-ink truncate">
                           {run.automation}
-                        </p>
+                        </h3>
                         <p className="mt-xxs font-mono text-caption text-body truncate">
                           {run.id} · {run.started}
                         </p>
@@ -215,9 +230,10 @@ export default function Runs({ query = '' }) {
                     onClick={() => toggle(run.id)}
                     aria-expanded={open}
                     aria-controls={open ? `run-steps-${run.id}` : undefined}
-                    className="w-full h-10 border-t border-hairline text-body-sm font-medium text-body hover:text-ink transition-colors"
+                    className="w-full h-11 border-t border-hairline text-body-sm font-medium text-body hover:text-ink transition-colors"
                   >
                     {open ? 'Hide steps' : 'View steps'}
+                    <span className="sr-only"> for {run.automation}</span>
                   </button>
                   {open && (
                     <div
