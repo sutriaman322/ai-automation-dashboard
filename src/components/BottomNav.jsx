@@ -17,24 +17,27 @@ const NAV_ITEMS = [
 export default function BottomNav({ currentView }) {
   return (
     <nav
-      className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas border-t border-hairline pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Primary navigation"
     >
-      <ul className="grid grid-cols-5 h-16">
+      {/* role="list": preflight sets `list-style: none`, and Safari/VoiceOver
+          drop the implicit list role when it does — the five tabs would be
+          announced as disconnected links. */}
+      <ul role="list" className="grid grid-cols-5 h-16">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const active = currentView === item.id
           return (
             <li key={item.id}>
-              {/* ring-inset: the first and last cells sit flush against the
-                  viewport edge, so an outset ring would be clipped there.
-                  text-primary-text, not text-primary: #7C3AED on the dark
-                  canvas is 2.92:1. */}
+              {/* ring-inset because the first and last cells sit flush against
+                  the viewport edge, and ring-offset-0 because the global outset
+                  offset shadow would still be clipped on those two — giving a
+                  lopsided indicator. text-primary-text, not text-primary:
+                  #7C3AED on the dark canvas is 2.92:1. */}
               <a
                 href={`#${item.id}`}
                 aria-current={active ? 'page' : undefined}
-                className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors focus-visible:ring-inset ${
+                className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors focus-visible:ring-inset focus-visible:ring-offset-0 ${
                   active ? 'text-primary-text' : 'text-body'
                 }`}
               >

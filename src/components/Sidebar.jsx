@@ -42,8 +42,11 @@ function NavRow({ item, active }) {
 
 export default function Sidebar({ currentView }) {
   return (
+    /* h-dvh, not h-screen: on iOS Safari and landscape tablets 100vh is the
+       LARGEST viewport, so a sticky sidebar sized to it would push the Account
+       section below the visible area while the URL bar is showing. */
     <aside
-      className="hidden sm:flex flex-col w-[240px] shrink-0 bg-canvas border-r border-hairline sticky top-0 h-screen"
+      className="hidden sm:flex flex-col w-[240px] shrink-0 bg-canvas border-r border-hairline sticky top-0 h-dvh"
       aria-label="Sidebar"
     >
       <div className="h-16 px-md flex items-center border-b border-hairline shrink-0">
