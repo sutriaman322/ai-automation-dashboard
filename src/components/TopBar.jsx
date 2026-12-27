@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search, Bell, Plus, Zap, AlertCircle, GitBranch } from 'lucide-react'
+import {
+  Search,
+  Bell,
+  Plus,
+  X,
+  Zap,
+  AlertCircle,
+  GitBranch,
+} from 'lucide-react'
 import NotificationsMenu from './NotificationsMenu.jsx'
 
 const TITLES = {
@@ -52,13 +60,17 @@ export default function TopBar({
   const searchRef = useRef(null)
   const notifWrapRef = useRef(null)
 
+  // Settings has no filterable list, so the field is not rendered there.
+  const showSearch = currentView !== 'settings'
+
   // Cmd/Ctrl+K focuses the search input.
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!searchRef.current) return
         e.preventDefault()
-        searchRef.current?.focus()
-        searchRef.current?.select?.()
+        searchRef.current.focus()
+        searchRef.current.select?.()
       }
     }
     document.addEventListener('keydown', onKey)
@@ -91,72 +103,114 @@ export default function TopBar({
 
   return (
     <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-hairline pt-[env(safe-area-inset-top,0px)]">
-      {/* relative here, not on the bell wrapper, so the panel anchors to the
-          row's right edge and stays on screen at 375px. */}
-      <div className="relative h-16 px-md sm:px-lg flex items-center gap-sm">
-        {/* The page's real title is the <h1> in PageHeader. This is the
-            nav-bar label, so it must not be a heading. */}
-        <p className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
-          {TITLES[currentView] ?? 'Overview'}
-        </p>
+      {/* Positioned wrapper spans both rows, so the notifications panel drops
+          below the mobile search row instead of overlapping it. */}
+      <div className="relative">
+        <div className="h-16 px-md sm:px-lg flex items-center gap-sm">
+          {/* The page's real title is the <h1> in PageHeader. This is the
+              nav-bar label, so it must not be a heading. */}
+          <p className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
+            {TITLES[currentView] ?? 'Overview'}
+          </p>
 
-        <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
-          <Search size={14} className="shrink-0" />
-          <input
-            ref={searchRef}
-            type="search"
-            aria-label="Search"
-            placeholder="Search..."
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
-          />
-          <kbd className="hidden lg:inline-flex items-center rounded-xs border border-hairline px-[4px] text-caption font-mono text-mute">
-            ⌘K
-          </kbd>
-        </div>
+          {showSearch && (
+            <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
+              <Search size={14} className="shrink-0" aria-hidden="true" />
+              <input
+                ref={searchRef}
+                type="search"
+                aria-label="Search"
+                placeholder="Search..."
+                value={query}
+                onChange={(e) => onQueryChange(e.target.value)}
+                className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => onQueryChange('')}
+                  aria-label="Clear search"
+                  className="inline-flex items-center justify-center w-6 h-6 -mr-[2px] rounded-xs text-body hover:text-ink transition-colors"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              ) : (
+                <kbd className="hidden lg:inline-flex items-center rounded-xs border border-hairline px-[4px] text-caption font-mono text-mute">
+                  ⌘K
+                </kbd>
+              )}
+            </div>
+          )}
 
-        <div ref={notifWrapRef}>
-          <button
-            type="button"
-            onClick={() => setNotifOpen((v) => !v)}
-            aria-expanded={notifOpen}
-            aria-controls={notifOpen ? 'notifications-panel' : undefined}
-            aria-label={
-              unreadCount > 0
-                ? `Notifications, ${unreadCount} unread`
-                : 'Notifications'
-            }
-            className="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm text-body hover:bg-canvas-soft-2 transition-colors"
-          >
-            <Bell size={16} />
-            {unreadCount > 0 && (
-              <span
-                className="absolute top-2 right-2 sm:top-1.5 sm:right-1.5 w-[6px] h-[6px] rounded-full bg-error"
-                aria-hidden="true"
+          <div ref={notifWrapRef}>
+            <button
+              type="button"
+              onClick={() => setNotifOpen((v) => !v)}
+              aria-expanded={notifOpen}
+              aria-controls={notifOpen ? 'notifications-panel' : undefined}
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : 'Notifications'
+              }
+              className="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-sm text-body hover:bg-canvas-soft-2 transition-colors"
+            >
+              <Bell size={16} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span
+                  className="absolute top-2 right-2 sm:top-1.5 sm:right-1.5 w-[6px] h-[6px] rounded-full bg-error"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+
+            {notifOpen && (
+              <NotificationsMenu
+                items={notifications}
+                onMarkRead={markRead}
+                onMarkAllRead={markAllRead}
+                onClose={() => setNotifOpen(false)}
               />
             )}
-          </button>
+          </div>
 
-          {notifOpen && (
-            <NotificationsMenu
-              items={notifications}
-              onMarkRead={markRead}
-              onMarkAllRead={markAllRead}
-              onClose={() => setNotifOpen(false)}
-            />
-          )}
+          <button
+            type="button"
+            onClick={onNewAutomation}
+            aria-label="New automation"
+            className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
+            <span className="hidden sm:inline">New Automation</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onNewAutomation}
-          aria-label="New automation"
-          className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
-        >
-          <Plus size={14} strokeWidth={2.5} />
-          <span className="hidden sm:inline">New Automation</span>
-        </button>
+        {/* Full-width search below md — the compact bar has no room for it. */}
+        {showSearch && (
+          <div className="md:hidden px-md sm:px-lg pb-sm">
+            <div className="flex items-center gap-xs px-sm h-10 rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
+              <Search size={14} className="shrink-0" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search"
+                placeholder="Search..."
+                value={query}
+                onChange={(e) => onQueryChange(e.target.value)}
+                className="flex-1 bg-transparent outline-none placeholder:text-mute text-ink min-w-0"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => onQueryChange('')}
+                  aria-label="Clear search"
+                  className="inline-flex items-center justify-center w-8 h-8 -mr-xs rounded-xs text-body hover:text-ink transition-colors"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </header>
   )
