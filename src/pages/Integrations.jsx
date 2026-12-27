@@ -11,7 +11,7 @@ import {
   CARD,
 } from '../components/ui/styles.js'
 
-export default function Integrations({ items, onToggle, query = '' }) {
+export default function Integrations({ items = [], onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
   const q = query.trim().toLowerCase()
 
@@ -80,7 +80,10 @@ export default function Integrations({ items, onToggle, query = '' }) {
                 <h2 className="mt-md text-body-md font-semibold text-ink">
                   {item.name}
                 </h2>
-                <p className="mt-xxs text-body-sm text-body flex-1">
+                {/* Capped so one long description cannot stretch the whole grid
+                    row — matches the Automations card. `flex-1` still pushes
+                    the footer to the bottom of each card. */}
+                <p className="mt-xxs text-body-sm text-body flex-1 line-clamp-2">
                   {item.description}
                 </p>
 
