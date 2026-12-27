@@ -3,7 +3,7 @@ export default {
   // Theme values are CSS custom properties defined in src/index.css, so the
   // whole palette can swap between light and dark without a second class per
   // token. `<alpha-value>` keeps opacity modifiers (bg-canvas/90,
-  // bg-canvas-soft/60, bg-scrim/60) working.
+  // bg-canvas/85, bg-scrim/60) working.
   darkMode: 'class',
   // `styles.js` and `tones.js` hold class strings in .js files, so both
   // extensions must be globbed or the shared classes get purged.
@@ -19,6 +19,9 @@ export default {
         mute: 'rgb(var(--mute) / <alpha-value>)',
         hairline: 'rgb(var(--hairline) / <alpha-value>)',
         'hairline-strong': 'rgb(var(--hairline-strong) / <alpha-value>)',
+        primary: 'rgb(var(--primary) / <alpha-value>)',
+        secondary: 'rgb(var(--secondary) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
         link: 'rgb(var(--link) / <alpha-value>)',
         'link-deep': 'rgb(var(--link-deep) / <alpha-value>)',
         error: 'rgb(var(--error) / <alpha-value>)',
@@ -34,13 +37,22 @@ export default {
         'info-soft': 'rgb(var(--info-soft) / <alpha-value>)',
       },
       fontFamily: {
+        // Headings, KPI figures and the product wordmark.
+        display: [
+          '"Space Grotesk"',
+          '"DM Sans"',
+          'system-ui',
+          'sans-serif',
+        ],
+        // Body copy.
         sans: [
-          'Inter',
+          '"DM Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
           'sans-serif',
         ],
+        // Technical layer only: run ids, durations, eyebrows.
         mono: [
           '"JetBrains Mono"',
           'ui-monospace',
@@ -51,27 +63,26 @@ export default {
       },
       fontSize: {
         caption: ['12px', { lineHeight: '16px' }],
-        'body-sm': [
-          '14px',
-          { lineHeight: '20px', letterSpacing: '-0.28px' },
-        ],
+        'body-sm': ['14px', { lineHeight: '20px' }],
         'body-md': ['16px', { lineHeight: '24px' }],
         'body-lg': ['18px', { lineHeight: '28px' }],
+        // Space Grotesk is wide; tracking is relaxed from the Inter values
+        // that were tuned for a narrower face.
         'display-sm': [
           '20px',
-          { lineHeight: '28px', letterSpacing: '-0.6px' },
+          { lineHeight: '28px', letterSpacing: '-0.3px' },
         ],
         'display-md': [
           '24px',
-          { lineHeight: '32px', letterSpacing: '-0.96px' },
+          { lineHeight: '32px', letterSpacing: '-0.4px' },
         ],
         'display-lg': [
           '32px',
-          { lineHeight: '40px', letterSpacing: '-1.28px' },
+          { lineHeight: '40px', letterSpacing: '-0.6px' },
         ],
         'display-xl': [
           '48px',
-          { lineHeight: '48px', letterSpacing: '-2.4px' },
+          { lineHeight: '52px', letterSpacing: '-1px' },
         ],
       },
       spacing: {

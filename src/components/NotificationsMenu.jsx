@@ -27,7 +27,7 @@ export default function NotificationsMenu({
             Notifications
           </span>
           {unread > 0 && (
-            <span className="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-ink text-on-primary text-caption font-medium">
+            <span className="inline-flex items-center justify-center h-[18px] px-[6px] rounded-full bg-primary text-on-primary text-caption font-medium">
               {unread}
             </span>
           )}

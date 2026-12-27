@@ -30,7 +30,7 @@ function NavRow({ item, active }) {
     >
       {active && (
         <span
-          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-ink"
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[2px] rounded-full bg-primary"
           aria-hidden="true"
         />
       )}
@@ -49,10 +49,10 @@ export default function Sidebar({ currentView }) {
       <div className="h-16 px-md flex items-center border-b border-hairline shrink-0">
         <a
           href="#overview"
-          className="flex items-center gap-xs text-body-md font-semibold text-ink"
+          className="flex items-center gap-xs text-body-md font-display font-semibold text-ink"
         >
           <span
-            className="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-ink text-on-primary"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-primary text-on-primary"
             aria-hidden="true"
           >
             <Bot size={16} strokeWidth={2} />

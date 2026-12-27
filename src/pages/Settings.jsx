@@ -65,7 +65,7 @@ function Switch({
         data-autofocus={autoFocus || undefined}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
-          checked ? 'bg-ink' : 'bg-canvas-soft-2 border border-hairline'
+          checked ? 'bg-primary' : 'bg-canvas-soft-2 border border-hairline'
         }`}
       >
         <span

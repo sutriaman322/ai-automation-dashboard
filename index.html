@@ -6,15 +6,15 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#FAF5FF" />
     <title>AI Automation Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- DESIGN.md's two faces are proprietary; Inter and JetBrains Mono are the
-         documented substitutes. Weight 600 is the display ceiling — 700 is
-         never loaded. -->
+    <!-- Space Grotesk for headings and KPIs, DM Sans for body, per
+         DESIGN-INSTRUCTIONS.md. JetBrains Mono is kept only for the technical
+         layer: run ids, durations, eyebrows, the ⌘K hint. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -24,7 +24,7 @@
           document.documentElement.classList.add('dark')
         }
       } catch (e) {
-        // Storage can throw in private browsing; light is the safe default.
+        // Storage can throw in private browsing; light is the document default.
       }
     </script>
   </head>

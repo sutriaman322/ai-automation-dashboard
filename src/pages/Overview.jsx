@@ -10,7 +10,7 @@ function Kpi({ label, value, hint }) {
     <div className={`${CARD} p-lg`}>
       <dt className={EYEBROW}>{label}</dt>
       <dd className="mt-xs">
-        <span className="block text-display-md font-semibold text-ink">
+        <span className="block text-display-md font-display font-semibold text-ink">
           {value}
         </span>
         {hint && (

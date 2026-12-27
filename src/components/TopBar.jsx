@@ -112,12 +112,12 @@ export default function TopBar({
         <div className="h-16 px-md sm:px-lg flex items-center gap-sm">
           {/* The page's real title is the <h1> in PageHeader. This is the
               nav-bar label, so it must not be a heading. */}
-          <p className="text-body-md font-semibold text-ink flex-1 min-w-0 truncate">
+          <p className="text-body-md font-display font-semibold text-ink flex-1 min-w-0 truncate">
             {TITLES[currentView] ?? 'Overview'}
           </p>
 
           {showSearch && (
-            <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
+            <div className="hidden md:flex items-center gap-xs px-sm h-9 w-[280px] lg:w-[360px] rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-primary">
               <Search size={14} className="shrink-0" aria-hidden="true" />
               <input
                 ref={searchRef}
@@ -183,7 +183,7 @@ export default function TopBar({
             type="button"
             onClick={onNewAutomation}
             aria-label="New automation"
-            className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-ink text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-primary text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
             <span className="hidden sm:inline">New Automation</span>
@@ -193,7 +193,7 @@ export default function TopBar({
         {/* Full-width search below md — the compact bar has no room for it. */}
         {showSearch && (
           <div className="md:hidden px-md sm:px-lg pb-sm">
-            <div className="flex items-center gap-xs px-sm h-10 rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-ink">
+            <div className="flex items-center gap-xs px-sm h-10 rounded-sm border border-hairline bg-canvas text-body-sm text-mute transition-colors focus-within:border-primary">
               <Search size={14} className="shrink-0" aria-hidden="true" />
               <input
                 type="search"

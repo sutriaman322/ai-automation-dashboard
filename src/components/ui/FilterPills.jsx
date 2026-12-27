@@ -26,7 +26,7 @@ export default function FilterPills({
               onClick={() => onChange(opt.id)}
               className={`h-8 px-sm rounded-full text-body-sm font-medium transition-colors ${
                 active
-                  ? 'bg-ink text-on-primary'
+                  ? 'bg-primary text-on-primary'
                   : 'bg-canvas text-body border border-hairline hover:text-ink'
               }`}
             >

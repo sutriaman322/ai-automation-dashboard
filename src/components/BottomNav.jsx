@@ -31,12 +31,12 @@ export default function BottomNav({ currentView }) {
                 href={`#${item.id}`}
                 aria-current={active ? 'page' : undefined}
                 className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors ${
-                  active ? 'text-ink' : 'text-body'
+                  active ? 'text-primary' : 'text-body'
                 }`}
               >
                 {active && (
                   <span
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-ink"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-primary"
                     aria-hidden="true"
                   />
                 )}
