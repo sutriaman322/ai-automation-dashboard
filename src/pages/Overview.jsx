@@ -8,27 +8,21 @@ import { runs } from '../data/runs.js'
 function Kpi({ label, value, hint }) {
   return (
     <div className={`${CARD} p-lg`}>
-      <p className={EYEBROW}>{label}</p>
-      <p className="mt-xs text-display-md font-semibold text-ink">{value}</p>
-      {hint && <p className="mt-xxs text-body-sm text-body">{hint}</p>}
+      <dt className={EYEBROW}>{label}</dt>
+      <dd className="mt-xs">
+        <span className="block text-display-md font-semibold text-ink">
+          {value}
+        </span>
+        {hint && (
+          <span className="block mt-xxs text-body-sm text-body">{hint}</span>
+        )}
+      </dd>
     </div>
   )
 }
 
 export default function Overview({ items, query = '' }) {
   const q = query.trim().toLowerCase()
-
-  const activeCount = items.filter((a) => a.status === 'active').length
-  const succeeded = runs.filter((r) => r.status === 'success').length
-  const failed = runs.filter((r) => r.status === 'failed').length
-  const running = runs.filter((r) => r.status === 'running').length
-  const finished = succeeded + failed
-  const successRate =
-    finished === 0 ? '—' : `${Math.round((succeeded / finished) * 100)}%`
-
-  // runs is newest-first, so the first match for an automation is its latest.
-  const lastRunFor = (id) =>
-    runs.find((r) => r.automationId === id)?.started ?? 'Never'
 
   const visibleItems = q
     ? items.filter((a) =>
@@ -40,6 +34,23 @@ export default function Overview({ items, query = '' }) {
     ? runs.filter((r) => `${r.automation} ${r.id}`.toLowerCase().includes(q))
     : runs
 
+  // KPI figures describe the same slice the two lists below show, so a
+  // search narrows everything on the page together. Without a query they
+  // are the workspace-wide numbers.
+  const activeCount = visibleItems.filter((a) => a.status === 'active').length
+  const succeeded = visibleRuns.filter((r) => r.status === 'success').length
+  const failed = visibleRuns.filter((r) => r.status === 'failed').length
+  const running = visibleRuns.filter((r) => r.status === 'running').length
+  const finished = succeeded + failed
+  const successRate =
+    finished === 0 ? '—' : `${Math.round((succeeded / finished) * 100)}%`
+
+  // runs is newest-first, so the first match for an automation is its latest.
+  // Reads the full list — "last run" is a property of the automation, not of
+  // the current search.
+  const lastRunFor = (id) =>
+    runs.find((r) => r.automationId === id)?.started ?? 'Never'
+
   return (
     <div className="space-y-lg">
       <PageHeader
@@ -48,15 +59,15 @@ export default function Overview({ items, query = '' }) {
         description="How your automations are performing right now."
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-md">
+      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-md">
         <Kpi
           label="Active automations"
           value={activeCount}
-          hint={`of ${items.length} total`}
+          hint={`of ${visibleItems.length} total`}
         />
         <Kpi
           label="Runs recorded"
-          value={runs.length}
+          value={visibleRuns.length}
           hint={`${failed} failed`}
         />
         <Kpi
@@ -65,7 +76,7 @@ export default function Overview({ items, query = '' }) {
           hint="across finished runs"
         />
         <Kpi label="Running now" value={running} hint="in progress" />
-      </div>
+      </dl>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
         <section
@@ -83,7 +94,7 @@ export default function Overview({ items, query = '' }) {
               href="#automations"
               className="text-caption font-medium text-body hover:text-ink transition-colors"
             >
-              View all
+              View all<span className="sr-only"> automations</span>
             </a>
           </div>
 
@@ -96,21 +107,26 @@ export default function Overview({ items, query = '' }) {
               </li>
             ) : (
               visibleItems.slice(0, 5).map((a) => (
-                <li key={a.id} className="flex items-center gap-md px-lg py-md">
-                  <IconTile icon={a.icon} size="sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body-sm font-medium text-ink truncate">
-                      {a.name}
-                    </span>
-                    <span className="block text-caption text-body truncate">
-                      {a.trigger} · {lastRunFor(a.id)}
-                    </span>
-                  </span>
-                  <StatusChip
-                    tone={a.status === 'active' ? 'success' : 'neutral'}
+                <li key={a.id}>
+                  <a
+                    href="#automations"
+                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors"
                   >
-                    {a.status === 'active' ? 'Active' : 'Paused'}
-                  </StatusChip>
+                    <IconTile icon={a.icon} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body-sm font-medium text-ink truncate">
+                        {a.name}
+                      </span>
+                      <span className="block text-caption text-body truncate">
+                        {a.trigger} · {lastRunFor(a.id)}
+                      </span>
+                    </span>
+                    <StatusChip
+                      tone={a.status === 'active' ? 'success' : 'neutral'}
+                    >
+                      {a.status === 'active' ? 'Active' : 'Paused'}
+                    </StatusChip>
+                  </a>
                 </li>
               ))
             )}
@@ -132,7 +148,7 @@ export default function Overview({ items, query = '' }) {
               href="#runs"
               className="text-caption font-medium text-body hover:text-ink transition-colors"
             >
-              View all
+              View all<span className="sr-only"> runs</span>
             </a>
           </div>
 
@@ -145,16 +161,21 @@ export default function Overview({ items, query = '' }) {
               </li>
             ) : (
               visibleRuns.slice(0, 5).map((r) => (
-                <li key={r.id} className="flex items-center gap-md px-lg py-md">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-body-sm font-medium text-ink truncate">
-                      {r.automation}
+                <li key={r.id}>
+                  <a
+                    href="#runs"
+                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body-sm font-medium text-ink truncate">
+                        {r.automation}
+                      </span>
+                      <span className="block font-mono text-caption text-body truncate">
+                        {r.id} · {r.started}
+                      </span>
                     </span>
-                    <span className="block font-mono text-caption text-body truncate">
-                      {r.id} · {r.started}
-                    </span>
-                  </span>
-                  <RunStatusChip status={r.status} />
+                    <RunStatusChip status={r.status} />
+                  </a>
                 </li>
               ))
             )}
