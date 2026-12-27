@@ -90,6 +90,18 @@ export default function App() {
     }
   }, [theme])
 
+  // The theme lives in localStorage, so two open tabs could otherwise disagree
+  // until one of them reloaded. `storage` fires only in the tabs that did NOT
+  // make the write, which is exactly the set that needs to catch up.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== THEME_KEY) return
+      setTheme(e.newValue === 'dark' ? 'dark' : 'light')
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   const navigate = (v) => {
     if (!VIEW_IDS.includes(v)) return
     if (window.location.hash === `#${v}`) {
