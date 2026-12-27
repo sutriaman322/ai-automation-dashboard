@@ -40,7 +40,11 @@ export default function BottomNav({ currentView }) {
                     aria-hidden="true"
                   />
                 )}
-                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+                <Icon
+                  size={20}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  aria-hidden="true"
+                />
                 <span className="truncate max-w-full px-1">{item.label}</span>
               </a>
             </li>

@@ -34,7 +34,7 @@ function NavRow({ item, active }) {
           aria-hidden="true"
         />
       )}
-      <Icon size={16} className="shrink-0" />
+      <Icon size={16} className="shrink-0" aria-hidden="true" />
       <span>{item.label}</span>
     </a>
   )
@@ -51,7 +51,10 @@ export default function Sidebar({ currentView }) {
           href="#overview"
           className="flex items-center gap-xs text-body-md font-semibold text-ink"
         >
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-ink text-on-primary">
+          <span
+            className="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-ink text-on-primary"
+            aria-hidden="true"
+          >
             <Bot size={16} strokeWidth={2} />
           </span>
           <span>Autoflow</span>
