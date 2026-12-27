@@ -6,7 +6,7 @@ import PageHeader from '../components/ui/PageHeader.jsx'
 import RunStatusChip from '../components/ui/RunStatusChip.jsx'
 import { CARD, EYEBROW } from '../components/ui/styles.js'
 import { DOT_TONES } from '../components/ui/tones.js'
-import { runs } from '../data/runs.js'
+import { runs as seedRuns } from '../data/runs.js'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -33,43 +33,50 @@ const STEP_STATUS_LABEL = {
 }
 
 function RunDetails({ run }) {
+  // A run without a steps array would throw here and take the page into the
+  // ErrorBoundary. Render an empty list instead.
+  const steps = run.steps ?? []
   return (
     <div>
       <p className={EYEBROW}>Steps</p>
-      <ul className="mt-xs space-y-xs">
-        {run.steps.map((step, index) => (
-          <li
-            key={`${step.name}-${index}`}
-            className="flex items-center justify-between gap-sm text-body-sm"
-          >
-            <span className="flex items-center gap-xs min-w-0">
-              <span
-                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                  DOT_TONES[STEP_TONE[step.status]] ?? DOT_TONES.neutral
-                }`}
-                aria-hidden="true"
-              />
-              <span className="text-ink truncate">{step.name}</span>
-              <span className="sr-only">
-                {STEP_STATUS_LABEL[step.status] ?? step.status}
+      {steps.length === 0 ? (
+        <p className="mt-xs text-body-sm text-body">No steps recorded.</p>
+      ) : (
+        <ul className="mt-xs space-y-xs">
+          {steps.map((step, index) => (
+            <li
+              key={`${step.name}-${index}`}
+              className="flex items-center justify-between gap-sm text-body-sm"
+            >
+              <span className="flex items-center gap-xs min-w-0">
+                <span
+                  className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                    DOT_TONES[STEP_TONE[step.status]] ?? DOT_TONES.neutral
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="text-ink truncate">{step.name}</span>
+                <span className="sr-only">
+                  {STEP_STATUS_LABEL[step.status] ?? step.status}
+                </span>
               </span>
-            </span>
-            <span className="font-mono text-caption text-body shrink-0">
-              {step.duration}
-            </span>
-          </li>
-        ))}
-      </ul>
+              <span className="font-mono text-caption text-body shrink-0">
+                {step.duration}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
 
-export default function Runs({ query = '' }) {
+export default function Runs({ items = seedRuns, query = '' }) {
   const [filter, setFilter] = useState('all')
   const [expanded, setExpanded] = useState(null)
   const q = query.trim().toLowerCase()
 
-  const visible = runs.filter((r) => {
+  const visible = items.filter((r) => {
     if (filter !== 'all' && r.status !== filter) return false
     if (q && !`${r.automation} ${r.id}`.toLowerCase().includes(q)) {
       return false
@@ -174,7 +181,7 @@ export default function Runs({ query = '' }) {
                               aria-controls={
                                 open ? `run-details-${run.id}` : undefined
                               }
-                              aria-label={`${open ? 'Hide' : 'Show'} steps for ${
+                              aria-label={`${open ? 'Hide' : 'View'} steps for ${
                                 run.automation
                               } (${run.id})`}
                               className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-body hover:bg-canvas-soft-2 hover:text-ink transition-colors"
