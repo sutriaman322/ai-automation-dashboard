@@ -11,10 +11,12 @@ export const TONES = {
 }
 
 // Solid dot variants for inline indicators that have no text of their own.
+// No `info` entry: STEP_TONE in Runs.jsx only yields success, danger, warning
+// and neutral, so it was unreachable — and it resolved to `bg-link`, which is
+// violet, not the cyan `--info`.
 export const DOT_TONES = {
   success: 'bg-success',
   warning: 'bg-warning',
   danger: 'bg-danger',
-  info: 'bg-link',
   neutral: 'bg-hairline-strong',
 }
