@@ -21,7 +21,7 @@ function Kpi({ label, value, hint }) {
   )
 }
 
-export default function Overview({ items, query = '' }) {
+export default function Overview({ items = [], query = '' }) {
   const q = query.trim().toLowerCase()
 
   const visibleItems = q
@@ -60,10 +60,13 @@ export default function Overview({ items, query = '' }) {
       />
 
       <dl className="grid grid-cols-2 lg:grid-cols-4 gap-md">
+        {/* Hints report the other half of the same slice rather than a
+            "total", which read as a workspace count while describing the
+            filtered set. */}
         <Kpi
           label="Active automations"
           value={activeCount}
-          hint={`of ${visibleItems.length} total`}
+          hint={`${visibleItems.length - activeCount} paused`}
         />
         <Kpi
           label="Runs recorded"
@@ -75,7 +78,7 @@ export default function Overview({ items, query = '' }) {
           value={successRate}
           hint="across finished runs"
         />
-        <Kpi label="Running now" value={running} hint="in progress" />
+        <Kpi label="Running now" value={running} hint={`${finished} finished`} />
       </dl>
 
       {/* The other pages get a result count from FilterPills; Overview has no
