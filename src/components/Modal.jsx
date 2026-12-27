@@ -70,8 +70,10 @@ export default function Modal({ open, onClose, title, children }) {
       aria-modal="true"
       aria-labelledby={titleId}
     >
+      {/* A dedicated scrim token, not bg-ink — ink inverts in dark mode and a
+          near-white backdrop would wash the page out. */}
       <div
-        className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-scrim/60 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -92,7 +94,7 @@ export default function Modal({ open, onClose, title, children }) {
             className="inline-flex items-center justify-center w-9 h-9 -mr-xs -mt-xs rounded-sm text-body hover:bg-canvas-soft-2 hover:text-ink transition-colors"
             aria-label="Close dialog"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}

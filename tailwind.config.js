@@ -1,25 +1,37 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Theme values are CSS custom properties defined in src/index.css, so the
+  // whole palette can swap between light and dark without a second class per
+  // token. `<alpha-value>` keeps opacity modifiers (bg-canvas/90,
+  // bg-canvas-soft/60, bg-scrim/60) working.
+  darkMode: 'class',
   // `styles.js` and `tones.js` hold class strings in .js files, so both
   // extensions must be globbed or the shared classes get purged.
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        canvas: '#ffffff',
-        'canvas-soft': '#fafafa',
-        'canvas-soft-2': '#f5f5f5',
-        ink: '#171717',
-        body: '#4d4d4d',
-        // Darkened from #888888 (3.54:1 on white, below the 4.5:1 floor) to
-        // 5.33:1 on white and 5.10:1 on canvas-soft.
-        mute: '#6b6b6b',
-        hairline: '#ebebeb',
-        'hairline-strong': '#a1a1a1',
-        link: '#0070f3',
-        'link-deep': '#0761d1',
-        error: '#ee0000',
-        'on-primary': '#ffffff',
+        canvas: 'rgb(var(--canvas) / <alpha-value>)',
+        'canvas-soft': 'rgb(var(--canvas-soft) / <alpha-value>)',
+        'canvas-soft-2': 'rgb(var(--canvas-soft-2) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        body: 'rgb(var(--body) / <alpha-value>)',
+        mute: 'rgb(var(--mute) / <alpha-value>)',
+        hairline: 'rgb(var(--hairline) / <alpha-value>)',
+        'hairline-strong': 'rgb(var(--hairline-strong) / <alpha-value>)',
+        link: 'rgb(var(--link) / <alpha-value>)',
+        'link-deep': 'rgb(var(--link-deep) / <alpha-value>)',
+        error: 'rgb(var(--error) / <alpha-value>)',
+        'on-primary': 'rgb(var(--on-primary) / <alpha-value>)',
+        scrim: 'rgb(var(--scrim) / <alpha-value>)',
+        success: 'rgb(var(--success) / <alpha-value>)',
+        'success-soft': 'rgb(var(--success-soft) / <alpha-value>)',
+        warning: 'rgb(var(--warning) / <alpha-value>)',
+        'warning-soft': 'rgb(var(--warning-soft) / <alpha-value>)',
+        danger: 'rgb(var(--danger) / <alpha-value>)',
+        'danger-soft': 'rgb(var(--danger-soft) / <alpha-value>)',
+        info: 'rgb(var(--info) / <alpha-value>)',
+        'info-soft': 'rgb(var(--info-soft) / <alpha-value>)',
       },
       fontFamily: {
         sans: [
@@ -80,11 +92,11 @@ export default {
         'pill-sm': '64px',
       },
       boxShadow: {
-        'level-1': 'inset 0 0 0 1px rgba(0, 0, 0, 0.08)',
+        'level-1': 'inset 0 0 0 1px var(--shadow-ring)',
         'level-2':
-          'inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0px 1px 1px rgba(0, 0, 0, 0.02), 0px 2px 2px rgba(0, 0, 0, 0.04)',
+          'inset 0 0 0 1px var(--shadow-ring), 0px 1px 1px var(--shadow-1), 0px 2px 2px var(--shadow-2)',
         'level-5':
-          'inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0px 1px 1px rgba(0, 0, 0, 0.02), 0px 8px 16px -4px rgba(0, 0, 0, 0.04), 0px 24px 32px -8px rgba(0, 0, 0, 0.06)',
+          'inset 0 0 0 1px var(--shadow-ring), 0px 1px 1px var(--shadow-1), 0px 8px 16px -4px var(--shadow-2), 0px 24px 32px -8px var(--shadow-3)',
       },
     },
   },

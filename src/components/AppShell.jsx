@@ -7,6 +7,8 @@ export default function AppShell({
   onNewAutomation,
   query,
   onQueryChange,
+  theme,
+  onToggleTheme,
   children,
 }) {
   return (
@@ -18,6 +20,8 @@ export default function AppShell({
           onNewAutomation={onNewAutomation}
           query={query}
           onQueryChange={onQueryChange}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
         />
         <main className="flex-1 min-w-0 px-md sm:px-lg lg:px-xl pt-lg pb-[calc(4rem_+_env(safe-area-inset-bottom,0px)_+_1.5rem)] sm:pb-lg">
           {children}

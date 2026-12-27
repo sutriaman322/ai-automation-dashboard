@@ -9,6 +9,7 @@ import {
   GitBranch,
 } from 'lucide-react'
 import NotificationsMenu from './NotificationsMenu.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 const TITLES = {
   overview: 'Overview',
@@ -53,6 +54,8 @@ export default function TopBar({
   onNewAutomation,
   query = '',
   onQueryChange,
+  theme,
+  onToggleTheme,
 }) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
@@ -141,6 +144,8 @@ export default function TopBar({
               )}
             </div>
           )}
+
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
           <div ref={notifWrapRef}>
             <button

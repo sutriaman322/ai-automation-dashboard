@@ -3,6 +3,84 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+
+    /* Surfaces */
+    --canvas: 255 255 255;
+    --canvas-soft: 250 250 250;
+    --canvas-soft-2: 245 245 245;
+
+    /* Text */
+    --ink: 23 23 23;
+    --body: 77 77 77;
+    --mute: 107 107 107;
+    --on-primary: 255 255 255;
+
+    /* Lines */
+    --hairline: 235 235 235;
+    --hairline-strong: 161 161 161;
+
+    /* Accents */
+    --link: 0 112 243;
+    --link-deep: 7 97 209;
+    --error: 238 0 0;
+    --scrim: 0 0 0;
+
+    /* Status tones — each foreground pair clears 4.5:1 on its own background. */
+    --success: 10 122 84;
+    --success-soft: 232 247 241;
+    --warning: 171 87 10;
+    --warning-soft: 255 239 207;
+    --danger: 197 0 0;
+    --danger-soft: 247 212 214;
+    --info: 7 97 209;
+    --info-soft: 231 241 255;
+
+    /* Elevation: inset hairline ring plus stacked sub-pixel offsets. */
+    --shadow-ring: rgba(0, 0, 0, 0.08);
+    --shadow-1: rgba(0, 0, 0, 0.02);
+    --shadow-2: rgba(0, 0, 0, 0.04);
+    --shadow-3: rgba(0, 0, 0, 0.06);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Page is pure black, cards sit a step above it. */
+    --canvas: 17 17 17;
+    --canvas-soft: 0 0 0;
+    --canvas-soft-2: 31 31 31;
+
+    --ink: 237 237 237;
+    --body: 161 161 161;
+    --mute: 143 143 143;
+    --on-primary: 17 17 17;
+
+    --hairline: 42 42 42;
+    --hairline-strong: 90 90 90;
+
+    --link: 59 130 246;
+    --link-deep: 96 165 250;
+    --error: 248 113 113;
+    --scrim: 0 0 0;
+
+    --success: 74 222 128;
+    --success-soft: 12 46 34;
+    --warning: 251 191 36;
+    --warning-soft: 51 35 6;
+    --danger: 248 113 113;
+    --danger-soft: 58 15 18;
+    --info: 96 165 250;
+    --info-soft: 11 30 58;
+
+    /* A black ring would vanish on black, so the ring flips to white. */
+    --shadow-ring: rgba(255, 255, 255, 0.1);
+    --shadow-1: rgba(0, 0, 0, 0.4);
+    --shadow-2: rgba(0, 0, 0, 0.5);
+    --shadow-3: rgba(0, 0, 0, 0.6);
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
