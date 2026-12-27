@@ -225,12 +225,14 @@ export default function Runs({ query = '' }) {
                       <RunStatusChip status={run.status} />
                     </div>
                   </div>
+                  {/* w-full inside an overflow-hidden card — ring-inset keeps
+                      the focus indicator visible. */}
                   <button
                     type="button"
                     onClick={() => toggle(run.id)}
                     aria-expanded={open}
                     aria-controls={open ? `run-steps-${run.id}` : undefined}
-                    className="w-full h-11 border-t border-hairline text-body-sm font-medium text-body hover:text-ink transition-colors"
+                    className="w-full h-11 border-t border-hairline text-body-sm font-medium text-body hover:text-ink transition-colors focus-visible:ring-inset"
                   >
                     {open ? 'Hide steps' : 'View steps'}
                     <span className="sr-only"> for {run.automation}</span>

@@ -27,11 +27,15 @@ export default function BottomNav({ currentView }) {
           const active = currentView === item.id
           return (
             <li key={item.id}>
+              {/* ring-inset: the first and last cells sit flush against the
+                  viewport edge, so an outset ring would be clipped there.
+                  text-primary-text, not text-primary: #7C3AED on the dark
+                  canvas is 2.92:1. */}
               <a
                 href={`#${item.id}`}
                 aria-current={active ? 'page' : undefined}
-                className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors ${
-                  active ? 'text-primary' : 'text-body'
+                className={`relative w-full h-full flex flex-col items-center justify-center gap-[2px] text-caption font-medium transition-colors focus-visible:ring-inset ${
+                  active ? 'text-primary-text' : 'text-body'
                 }`}
               >
                 {active && (

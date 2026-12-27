@@ -20,6 +20,9 @@ export default {
         hairline: 'rgb(var(--hairline) / <alpha-value>)',
         'hairline-strong': 'rgb(var(--hairline-strong) / <alpha-value>)',
         primary: 'rgb(var(--primary) / <alpha-value>)',
+        // Violet as foreground text — legible on both themes, unlike --primary
+        // which is tuned for white label text on a violet fill.
+        'primary-text': 'rgb(var(--primary-text) / <alpha-value>)',
         secondary: 'rgb(var(--secondary) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
         ring: 'rgb(var(--ring) / <alpha-value>)',

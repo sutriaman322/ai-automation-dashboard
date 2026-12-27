@@ -56,6 +56,10 @@ function Switch({
           {description}
         </p>
       </div>
+      {/* Off used to be bg-canvas-soft-2 with a white knob — 1.07:1, so the
+          knob was invisible and with it the control's state. bg-mute puts the
+          knob at 5.36:1 in light and 3.03:1 in dark. On stays bg-primary at
+          5.70:1. */}
       <button
         type="button"
         role="switch"
@@ -65,7 +69,7 @@ function Switch({
         data-autofocus={autoFocus || undefined}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
-          checked ? 'bg-primary' : 'bg-canvas-soft-2 border border-hairline'
+          checked ? 'bg-primary' : 'bg-mute'
         }`}
       >
         <span

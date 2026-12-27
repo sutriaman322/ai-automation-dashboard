@@ -108,9 +108,11 @@ export default function Overview({ items, query = '' }) {
             ) : (
               visibleItems.slice(0, 5).map((a) => (
                 <li key={a.id}>
+                  {/* Full-width row inside an overflow-hidden section —
+                      ring-inset so the focus indicator is not clipped. */}
                   <a
                     href="#automations"
-                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors"
+                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors focus-visible:ring-inset"
                   >
                     <IconTile icon={a.icon} size="sm" />
                     <span className="min-w-0 flex-1">
@@ -164,7 +166,7 @@ export default function Overview({ items, query = '' }) {
                 <li key={r.id}>
                   <a
                     href="#runs"
-                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors"
+                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors focus-visible:ring-inset"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block text-body-sm font-medium text-ink truncate">

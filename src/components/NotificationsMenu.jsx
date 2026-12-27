@@ -54,10 +54,12 @@ export default function NotificationsMenu({
             const Icon = item.icon
             return (
               <li key={item.id}>
+                {/* Full-panel-width button inside an overflow-hidden panel —
+                    ring-inset keeps the focus indicator from being clipped. */}
                 <button
                   type="button"
                   onClick={() => onMarkRead(item.id)}
-                  className={`w-full flex items-start gap-sm px-md py-sm text-left transition-colors hover:bg-canvas-soft-2 ${
+                  className={`w-full flex items-start gap-sm px-md py-sm text-left transition-colors hover:bg-canvas-soft-2 focus-visible:ring-inset ${
                     item.read ? '' : 'bg-canvas-soft/60'
                   }`}
                 >
@@ -96,7 +98,7 @@ export default function NotificationsMenu({
         <button
           type="button"
           onClick={onClose}
-          className="w-full h-10 text-body-sm font-medium text-body hover:text-ink transition-colors"
+          className="w-full h-10 text-body-sm font-medium text-body hover:text-ink transition-colors focus-visible:ring-inset"
         >
           Close
         </button>

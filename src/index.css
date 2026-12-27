@@ -25,6 +25,11 @@
 
     /* Brand — Primary #7C3AED, Secondary #A78BFA, Accent #0891B2 */
     --primary: 124 58 237;
+    /* Violet as TEXT. --primary is pinned to #7C3AED in both themes so that
+       bg-primary text-on-primary clears 4.5:1; on the dark canvas that same
+       violet is only 2.92:1 as a foreground. This token is the legible one:
+       5.70:1 on white, 9.03:1 on the dark canvas. */
+    --primary-text: 124 58 237;
     --secondary: 167 139 250;
     --accent: 8 145 178;
     --ring: 124 58 237;
@@ -74,6 +79,9 @@
 
     /* #7C3AED in both themes — white on a lighter violet drops below 4.5:1. */
     --primary: 124 58 237;
+    /* Lifted for the same reason: violet text on the dark canvas needs 9.03:1,
+       which #7C3AED cannot give at 2.92:1. */
+    --primary-text: 196 181 253;
     --secondary: 196 181 253;
     --accent: 34 211 238;
     --ring: 167 139 250;
@@ -140,6 +148,10 @@
     overscroll-behavior-y: none;
   }
 
+  /* Ring sits 2px OUTSIDE the element, so any ancestor with overflow-hidden
+     clips its left and right edges. Full-bleed rows inside a clipping parent
+     add `focus-visible:ring-inset` locally; everywhere else this default keeps
+     the ring clear of the element's own border. */
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-canvas rounded-xs;
   }
