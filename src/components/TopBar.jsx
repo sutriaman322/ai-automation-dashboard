@@ -67,6 +67,8 @@ export default function TopBar({
   const unreadCount = notifications.filter((n) => !n.read).length
   const searchRef = useRef(null)
   const notifWrapRef = useRef(null)
+  const bellRef = useRef(null)
+  const notifWasOpenRef = useRef(false)
 
   // Settings has no filterable list, so the field is not rendered there.
   const showSearch = currentView !== 'settings'
@@ -100,6 +102,24 @@ export default function TopBar({
       document.removeEventListener('mousedown', onClick)
       document.removeEventListener('keydown', onKey)
     }
+  }, [notifOpen])
+
+  // The panel unmounts when it closes, so whatever was focused inside it — a
+  // row, "Mark all read", or "Close" — no longer exists and the browser drops
+  // focus to <body>. Return it to the bell.
+  //
+  // Skipped when focus has already moved to something meaningful (an outside
+  // click on a focusable element), so a deliberate click elsewhere is not
+  // hijacked. `notifWasOpenRef` distinguishes the opening flip from the
+  // closing one, so this never fires on initial mount.
+  useEffect(() => {
+    if (notifWasOpenRef.current && !notifOpen) {
+      const active = document.activeElement
+      if (!active || active === document.body) {
+        bellRef.current?.focus()
+      }
+    }
+    notifWasOpenRef.current = notifOpen
   }, [notifOpen])
 
   const markRead = (id) =>
@@ -158,6 +178,7 @@ export default function TopBar({
 
           <div ref={notifWrapRef}>
             <button
+              ref={bellRef}
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
               aria-expanded={notifOpen}
