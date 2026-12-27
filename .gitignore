@@ -1,0 +1,8 @@
+.aider*
+node_modules/
+dist/
+.env
+
+# kredensial integrasi (jangan masuk git)
+data/
+.build-once.sh

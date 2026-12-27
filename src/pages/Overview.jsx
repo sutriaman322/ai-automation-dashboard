@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react'
 import IconTile from '../components/ui/IconTile.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import RunStatusChip from '../components/ui/RunStatusChip.jsx'
@@ -14,14 +15,21 @@ function Kpi({ label, value, hint }) {
           {value}
         </span>
         {hint && (
-          <span className="block mt-xxs text-body-sm text-body">{hint}</span>
+          <span className="mt-xxs block text-body-sm text-body">{hint}</span>
         )}
       </dd>
     </div>
   )
 }
 
-export default function Overview({ items = [], query = '' }) {
+export default function Overview({
+  items = [],
+  query = '',
+  loading = false,
+  connected = false,
+  error = '',
+  onRefresh,
+}) {
   const q = query.trim().toLowerCase()
 
   const visibleItems = q
@@ -34,10 +42,8 @@ export default function Overview({ items = [], query = '' }) {
     ? runs.filter((r) => `${r.automation} ${r.id}`.toLowerCase().includes(q))
     : runs
 
-  // KPI figures describe the same slice the two lists below show, so a
-  // search narrows everything on the page together. Without a query they
-  // are the workspace-wide numbers.
   const activeCount = visibleItems.filter((a) => a.status === 'active').length
+  const inactiveCount = visibleItems.length - activeCount
   const succeeded = visibleRuns.filter((r) => r.status === 'success').length
   const failed = visibleRuns.filter((r) => r.status === 'failed').length
   const running = visibleRuns.filter((r) => r.status === 'running').length
@@ -45,100 +51,122 @@ export default function Overview({ items = [], query = '' }) {
   const successRate =
     finished === 0 ? '—' : `${Math.round((succeeded / finished) * 100)}%`
 
-  // runs is newest-first, so the first match for an automation is its latest.
-  // Reads the full list — "last run" is a property of the automation, not of
-  // the current search.
   const lastRunFor = (id) =>
-    runs.find((r) => r.automationId === id)?.started ?? 'Never'
+    runs.find((r) => r.automationId === id)?.started ?? 'Not available'
 
   return (
     <div className="space-y-lg">
       <PageHeader
         eyebrow="Dashboard"
         title="Overview."
-        description="How your automations are performing right now."
+        description="Live workflow status from your n8n instance."
       />
 
-      <dl className="grid grid-cols-2 lg:grid-cols-4 gap-md">
-        {/* Hints report the other half of the same slice rather than a
-            "total", which read as a workspace count while describing the
-            filtered set. */}
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <div className="flex items-center gap-xs text-body-sm text-body">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              connected ? 'bg-emerald-500' : 'bg-amber-500'
+            }`}
+          />
+          {loading
+            ? 'Connecting to n8n...'
+            : connected
+              ? 'n8n connected'
+              : 'n8n disconnected'}
+        </div>
+
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-lg border border-hairline px-3 py-2 text-body-sm font-medium text-ink hover:bg-canvas-soft-2 disabled:opacity-50"
+        >
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+          {loading ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-body-sm text-amber-600">
+          n8n connection error: {error}
+        </p>
+      )}
+
+      <dl className="grid grid-cols-2 gap-md lg:grid-cols-4">
         <Kpi
-          label="Active automations"
+          label="Active workflows"
           value={activeCount}
-          hint={`${visibleItems.length - activeCount} paused`}
+          hint={`${inactiveCount} inactive`}
         />
         <Kpi
           label="Runs recorded"
           value={visibleRuns.length}
-          hint={`${failed} failed`}
+          hint={`${failed} failed · Demo data`}
         />
         <Kpi
           label="Success rate"
           value={successRate}
-          hint="across finished runs"
+          hint="Demo execution history"
         />
-        <Kpi label="Running now" value={running} hint={`${finished} finished`} />
+        <Kpi
+          label="Running now"
+          value={running}
+          hint="Demo execution history"
+        />
       </dl>
 
-      {/* The other pages get a result count from FilterPills; Overview has no
-          pill row, so it announces the filtered totals directly. Empty when
-          there is no query, so nothing is announced on mount. */}
       <p className="sr-only" aria-live="polite">
         {q
-          ? `${visibleItems.length} automations and ${visibleRuns.length} runs match "${query.trim()}".`
+          ? `${visibleItems.length} workflows and ${visibleRuns.length} runs match "${query.trim()}".`
           : ''}
       </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
+      <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
         <section
           className={`${CARD} overflow-hidden`}
           aria-labelledby="overview-automations"
         >
-          <div className="px-lg py-md border-b border-hairline flex items-center justify-between gap-sm">
+          <div className="flex items-center justify-between gap-sm border-b border-hairline px-lg py-md">
             <h2
               id="overview-automations"
               className="text-body-md font-semibold text-ink"
             >
-              Automations
+              n8n Workflows
             </h2>
             <a
               href="#automations"
-              className="text-caption font-medium text-body hover:text-ink transition-colors"
+              className="text-caption font-medium text-body transition-colors hover:text-ink"
             >
-              View all<span className="sr-only"> automations</span>
+              View all<span className="sr-only"> workflows</span>
             </a>
           </div>
 
           <ul className="divide-y divide-hairline">
             {visibleItems.length === 0 ? (
               <li className="px-lg py-md text-body-sm text-body">
-                {q
-                  ? `No automations match "${query.trim()}".`
-                  : 'No automations yet.'}
+                {loading ? 'Loading workflows...' : 'No workflows found.'}
               </li>
             ) : (
               visibleItems.slice(0, 5).map((a) => (
                 <li key={a.id}>
-                  {/* Full-width row inside an overflow-hidden section —
-                      ring-inset so the focus indicator is not clipped. */}
                   <a
                     href="#automations"
-                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors focus-visible:ring-inset"
+                    className="flex items-center gap-md px-lg py-md transition-colors hover:bg-canvas-soft-2 focus-visible:ring-inset"
                   >
                     <IconTile icon={a.icon} size="sm" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-body-sm font-medium text-ink truncate">
+                      <span className="block truncate text-body-sm font-medium text-ink">
                         {a.name}
                       </span>
-                      <span className="block text-caption text-body truncate">
-                        {a.trigger} · {lastRunFor(a.id)}
+                      <span className="block truncate text-caption text-body">
+                        {a.trigger} · ID: {a.id}
                       </span>
                     </span>
                     <StatusChip
                       tone={a.status === 'active' ? 'success' : 'neutral'}
                     >
-                      {a.status === 'active' ? 'Active' : 'Paused'}
+                      {a.status === 'active' ? 'Active' : 'Inactive'}
                     </StatusChip>
                   </a>
                 </li>
@@ -151,7 +179,7 @@ export default function Overview({ items = [], query = '' }) {
           className={`${CARD} overflow-hidden`}
           aria-labelledby="overview-activity"
         >
-          <div className="px-lg py-md border-b border-hairline flex items-center justify-between gap-sm">
+          <div className="flex items-center justify-between gap-sm border-b border-hairline px-lg py-md">
             <h2
               id="overview-activity"
               className="text-body-md font-semibold text-ink"
@@ -160,7 +188,7 @@ export default function Overview({ items = [], query = '' }) {
             </h2>
             <a
               href="#runs"
-              className="text-caption font-medium text-body hover:text-ink transition-colors"
+              className="text-caption font-medium text-body transition-colors hover:text-ink"
             >
               View all<span className="sr-only"> runs</span>
             </a>
@@ -169,22 +197,20 @@ export default function Overview({ items = [], query = '' }) {
           <ul className="divide-y divide-hairline">
             {visibleRuns.length === 0 ? (
               <li className="px-lg py-md text-body-sm text-body">
-                {q
-                  ? `No runs match "${query.trim()}".`
-                  : 'No runs yet.'}
+                No runs recorded.
               </li>
             ) : (
               visibleRuns.slice(0, 5).map((r) => (
                 <li key={r.id}>
                   <a
                     href="#runs"
-                    className="flex items-center gap-md px-lg py-md hover:bg-canvas-soft-2 transition-colors focus-visible:ring-inset"
+                    className="flex items-center gap-md px-lg py-md transition-colors hover:bg-canvas-soft-2 focus-visible:ring-inset"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block text-body-sm font-medium text-ink truncate">
+                      <span className="block truncate text-body-sm font-medium text-ink">
                         {r.automation}
                       </span>
-                      <span className="block font-mono text-caption text-body truncate">
+                      <span className="block truncate font-mono text-caption text-body">
                         {r.id} · {r.started}
                       </span>
                     </span>

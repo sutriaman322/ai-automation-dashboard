@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { API_BASE } from './config'
 import { Workflow } from 'lucide-react'
 import AppShell from './components/AppShell.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -11,15 +12,7 @@ import Settings from './pages/Settings.jsx'
 import { integrations as initialIntegrations } from './data/integrations.js'
 import { automations as initialAutomations } from './data/automations.js'
 
-// Rendering needs to hand each view its own props, so this is a validity list
-// rather than a component map.
-const VIEW_IDS = [
-  'overview',
-  'automations',
-  'runs',
-  'integrations',
-  'settings',
-]
+const VIEW_IDS = ['overview', 'automations', 'runs', 'integrations', 'settings']
 
 const INITIAL_SETTINGS = {
   profile: { name: 'Alex Rivera', email: 'alex@autoflow.io' },
@@ -35,9 +28,6 @@ function getViewFromHash() {
   return VIEW_IDS.includes(hash) ? hash : 'overview'
 }
 
-// Light is the documented default; only an explicit stored choice opts in to
-// dark. The same key is read by the inline script in index.html so the class
-// is applied before first paint.
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light'
   try {
@@ -52,51 +42,151 @@ export default function App() {
   const [newAutoOpen, setNewAutoOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [theme, setTheme] = useState(getInitialTheme)
-  // Lists and settings are lifted so state survives navigation — pages
-  // unmount on every route change, which reset them to seed data before.
-  const [integrations, setIntegrations] = useState(initialIntegrations)
   const [automations, setAutomations] = useState(initialAutomations)
+  const integrations = initialIntegrations
+  const [integrationState, setIntegrationState] = useState({})
+  const [integrationsLoading, setIntegrationsLoading] = useState(true)
   const [settings, setSettings] = useState(INITIAL_SETTINGS)
+
+  const [n8nConnected, setN8nConnected] = useState(false)
+  const [n8nLoading, setN8nLoading] = useState(true)
+  const [n8nError, setN8nError] = useState('')
+
+  const refreshWorkflows = useCallback(async () => {
+    setN8nLoading(true)
+    setN8nError('')
+
+    try {
+      const response = await fetch(`${API_BASE}/api/workflows`)
+      if (!response.ok) {
+        throw new Error(`Backend HTTP ${response.status}`)
+      }
+
+      const result = await response.json()
+      if (!Array.isArray(result.data)) {
+        throw new Error('Format respons workflow tidak dikenali')
+      }
+
+      const liveWorkflows = result.data.map((workflow) => ({
+        id: workflow.id,
+        name: workflow.name || 'Untitled workflow',
+        description: 'Workflow dari n8n',
+        trigger: 'n8n workflow',
+        status: workflow.active ? 'active' : 'paused',
+        icon: Workflow,
+      }))
+
+      setAutomations(liveWorkflows)
+      setN8nConnected(true)
+    } catch (error) {
+      setN8nConnected(false)
+      setN8nError(error.message || 'Gagal mengambil workflow dari n8n')
+    } finally {
+      setN8nLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshWorkflows()
+  }, [refreshWorkflows])
+
+  // Status integrasi selalu dibaca ulang dari backend — browser tidak pernah
+  // menyimpan sendiri status "connected" atau kredensial.
+  const refreshIntegrations = useCallback(async () => {
+    setIntegrationsLoading(true)
+    try {
+      const response = await fetch(`${API_BASE}/api/integrations`)
+      if (!response.ok) throw new Error(`Backend HTTP ${response.status}`)
+      const result = await response.json()
+      const map = {}
+      for (const entry of result.data || []) map[entry.id] = entry
+      setIntegrationState(map)
+    } catch {
+      setIntegrationState({})
+    } finally {
+      setIntegrationsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshIntegrations()
+  }, [refreshIntegrations])
+
+  useEffect(() => {
+    if (view === 'integrations') refreshIntegrations()
+  }, [view, refreshIntegrations])
+
+  const callIntegration = useCallback(async (id, action, body) => {
+    const url = action
+      ? `${API_BASE}/api/integrations/${id}/${action}`
+      : `${API_BASE}/api/integrations/${id}`
+    const response = await fetch(url, {
+      method: action ? 'POST' : 'DELETE',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const result = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(result.error || `Backend HTTP ${response.status}`)
+    setIntegrationState((prev) => ({ ...prev, [id]: result.data }))
+    return result.data
+  }, [])
+
+  const connectIntegration = useCallback(
+    async (id, values) => {
+      const data = await callIntegration(id, 'connect', values)
+      return { message: `${data.detail || 'Tersambung'} — ${id} siap dipakai.` }
+    },
+    [callIntegration],
+  )
+
+  const testIntegration = useCallback(
+    async (id) => {
+      const data = await callIntegration(id, 'test')
+      return {
+        message: data.status === 'connected'
+          ? `OK: ${data.detail}`
+          : `Gagal: ${data.lastError || 'tidak diketahui'}`,
+      }
+    },
+    [callIntegration],
+  )
+
+  const disconnectIntegration = useCallback(
+    async (id) => {
+      await callIntegration(id, '')
+      return { message: `${id}: kredensial dihapus dari server.` }
+    },
+    [callIntegration],
+  )
 
   useEffect(() => {
     const onHash = () => {
       setView(getViewFromHash())
       setNewAutoOpen(false)
       setQuery('')
-      // No element in the document has an id matching a view name, so the
-      // browser does not scroll on hash change and the previous page's
-      // offset is kept. Reset it explicitly. Instant, not smooth, so it is
-      // unaffected by prefers-reduced-motion.
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Mirror the theme onto <html> for the CSS custom properties, persist it,
-  // and keep the browser chrome in step.
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
     try {
       window.localStorage.setItem(THEME_KEY, theme)
-    } catch {
-      // Private browsing / storage disabled — the toggle still works for
-      // this session, it just will not be remembered.
-    }
+    } catch {}
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
       meta.setAttribute('content', theme === 'dark' ? '#120F1F' : '#FAF5FF')
     }
   }, [theme])
 
-  // The theme lives in localStorage, so two open tabs could otherwise disagree
-  // until one of them reloaded. `storage` fires only in the tabs that did NOT
-  // make the write, which is exactly the set that needs to catch up.
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key !== THEME_KEY) return
-      setTheme(e.newValue === 'dark' ? 'dark' : 'light')
+      if (e.key === THEME_KEY) {
+        setTheme(e.newValue === 'dark' ? 'dark' : 'light')
+      }
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -116,28 +206,13 @@ export default function App() {
   const toggleTheme = () =>
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
-  const toggleIntegration = (id) =>
-    setIntegrations((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, connected: !i.connected } : i)),
-    )
-
-  const toggleAutomation = (id) =>
-    setAutomations((prev) =>
-      prev.map((a) =>
-        a.id === id
-          ? { ...a, status: a.status === 'active' ? 'paused' : 'active' }
-          : a,
-      ),
-    )
-
   const handleCreateAutomation = (data) => {
     setAutomations((prev) => [
       {
         id: `auto_${Date.now().toString(36)}`,
         name: data.name,
         description: data.description || 'No description yet.',
-        trigger:
-          data.trigger.charAt(0).toUpperCase() + data.trigger.slice(1),
+        trigger: data.trigger.charAt(0).toUpperCase() + data.trigger.slice(1),
         status: 'active',
         icon: Workflow,
       },
@@ -148,13 +223,17 @@ export default function App() {
   }
 
   let content
+
   switch (view) {
     case 'automations':
       content = (
         <Automations
           items={automations}
-          onToggle={toggleAutomation}
           query={query}
+          loading={n8nLoading}
+          connected={n8nConnected}
+          error={n8nError}
+          onRefresh={refreshWorkflows}
         />
       )
       break
@@ -165,7 +244,11 @@ export default function App() {
       content = (
         <Integrations
           items={integrations}
-          onToggle={toggleIntegration}
+          state={integrationState}
+          onConnect={connectIntegration}
+          onTest={testIntegration}
+          onDisconnect={disconnectIntegration}
+          loading={integrationsLoading}
           query={query}
         />
       )
@@ -175,7 +258,16 @@ export default function App() {
       break
     case 'overview':
     default:
-      content = <Overview items={automations} query={query} />
+      content = (
+        <Overview
+          items={automations}
+          query={query}
+          loading={n8nLoading}
+          connected={n8nConnected}
+          error={n8nError}
+          onRefresh={refreshWorkflows}
+        />
+      )
       break
   }
 
@@ -191,6 +283,7 @@ export default function App() {
       >
         {content}
       </AppShell>
+
       <NewAutomationModal
         open={newAutoOpen}
         onClose={() => setNewAutoOpen(false)}

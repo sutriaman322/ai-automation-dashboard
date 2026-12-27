@@ -8,15 +8,34 @@ import {
   Table2,
   FileText,
   Webhook,
+  Send,
 } from 'lucide-react'
 
+// `provider` menandai integrasi yang benar-benar tersambung ke backend
+// (server.js: PROVIDERS). Kartu tanpa `provider` masih demo — tombolnya
+// sengaja dinonaktifkan supaya tidak terlihat seperti koneksi nyata.
 export const integrations = [
+  {
+    id: 'telegram',
+    name: 'Telegram Bot',
+    description: 'Balas pesan pelanggan dan teruskan ke admin lewat bot.',
+    category: 'Messaging',
+    provider: 'telegram',
+    icon: Send,
+  },
+  {
+    id: 'aivokey',
+    name: 'AivoKey (DeepSeek)',
+    description: 'Model DeepSeek lewat endpoint OpenAI-compatible AivoKey.',
+    category: 'AI',
+    provider: 'aivokey',
+    icon: Sparkles,
+  },
   {
     id: 'slack',
     name: 'Slack',
     description: 'Send messages, alerts, and daily digests to any channel.',
     category: 'Messaging',
-    connected: true,
     icon: MessageSquare,
   },
   {
@@ -24,23 +43,13 @@ export const integrations = [
     name: 'GitHub',
     description: 'React to issues, pull requests, and deployment events.',
     category: 'Developer',
-    connected: true,
     icon: Github,
-  },
-  {
-    id: 'openai',
-    name: 'OpenAI',
-    description: 'Call GPT models to classify, summarize, and enrich.',
-    category: 'AI',
-    connected: true,
-    icon: Sparkles,
   },
   {
     id: 'postgres',
     name: 'PostgreSQL',
     description: 'Read and write rows in any Postgres database.',
     category: 'Data',
-    connected: false,
     icon: Database,
   },
   {
@@ -48,7 +57,6 @@ export const integrations = [
     name: 'Stripe',
     description: 'Trigger automations on payments, refunds, and disputes.',
     category: 'Payments',
-    connected: false,
     icon: CreditCard,
   },
   {
@@ -56,7 +64,6 @@ export const integrations = [
     name: 'Gmail',
     description: 'Parse inbound email and send replies from a shared inbox.',
     category: 'Messaging',
-    connected: false,
     icon: Mail,
   },
   {
@@ -64,7 +71,6 @@ export const integrations = [
     name: 'Airtable',
     description: 'Sync records between Airtable bases and your workflows.',
     category: 'Productivity',
-    connected: false,
     icon: Table2,
   },
   {
@@ -72,7 +78,6 @@ export const integrations = [
     name: 'Notion',
     description: 'Read and update Notion pages as part of a run.',
     category: 'Productivity',
-    connected: false,
     icon: FileText,
   },
   {
@@ -80,7 +85,46 @@ export const integrations = [
     name: 'Webhook',
     description: 'Send a signed HTTP request to any endpoint.',
     category: 'Developer',
-    connected: false,
     icon: Webhook,
   },
 ]
+
+// Bentuk form + label tombol untuk integrasi yang hidup.
+export const PROVIDER_FORMS = {
+  telegram: {
+    fields: [
+      {
+        key: 'token',
+        label: 'Bot token',
+        placeholder: '123456:ABC-DEF...',
+        type: 'password',
+        hint: 'Dari @BotFather. Disimpan di server, tidak pernah dikirim balik ke browser.',
+      },
+    ],
+    title: 'Hubungkan Telegram',
+  },
+  aivokey: {
+    fields: [
+      {
+        key: 'apiKey',
+        label: 'API key',
+        placeholder: 'avk-...',
+        type: 'password',
+        hint: 'Hanya ditampilkan sebagian setelah tersimpan.',
+      },
+      {
+        key: 'baseUrl',
+        label: 'Base URL',
+        placeholder: 'https://api.aivokey.dev/v1',
+        type: 'text',
+      },
+      {
+        key: 'model',
+        label: 'Model',
+        placeholder: 'deepseek-v4.1-flash',
+        type: 'text',
+      },
+    ],
+    title: 'Hubungkan AivoKey',
+  },
+}
