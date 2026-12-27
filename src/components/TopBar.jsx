@@ -20,6 +20,10 @@ const TITLES = {
   settings: 'Settings',
 }
 
+// Stable identities so a caller that omits these props does not get a fresh
+// function on every render.
+const noop = () => {}
+
 const INITIAL_NOTIFICATIONS = [
   {
     id: 'n1',
@@ -54,9 +58,9 @@ export default function TopBar({
   currentView,
   onNewAutomation,
   query = '',
-  onQueryChange,
-  theme,
-  onToggleTheme,
+  onQueryChange = noop,
+  theme = 'light',
+  onToggleTheme = noop,
 }) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)

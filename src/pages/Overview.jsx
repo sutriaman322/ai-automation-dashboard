@@ -78,6 +78,15 @@ export default function Overview({ items, query = '' }) {
         <Kpi label="Running now" value={running} hint="in progress" />
       </dl>
 
+      {/* The other pages get a result count from FilterPills; Overview has no
+          pill row, so it announces the filtered totals directly. Empty when
+          there is no query, so nothing is announced on mount. */}
+      <p className="sr-only" aria-live="polite">
+        {q
+          ? `${visibleItems.length} automations and ${visibleRuns.length} runs match "${query.trim()}".`
+          : ''}
+      </p>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
         <section
           className={`${CARD} overflow-hidden`}
