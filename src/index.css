@@ -109,8 +109,8 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Plus Jakarta Sans carries both headings and body; weight carries the
-     hierarchy. */
+  /* Space Grotesk for every heading, DM Sans for everything else. The rule is
+     on the elements rather than per-component so a new page cannot miss it. */
   h1,
   h2,
   h3,

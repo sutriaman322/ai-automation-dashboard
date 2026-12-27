@@ -39,16 +39,21 @@ export default {
         'info-soft': 'rgb(var(--info-soft) / <alpha-value>)',
       },
       fontFamily: {
-        // Headings and body share one face, per UIUX-DESIGN-SYSTEM.md.
+        // Space Grotesk — headings and KPI figures, per DESIGN-INSTRUCTIONS.md.
+        // It is a wide geometric face, so display sizes carry light negative
+        // tracking rather than the aggressive values a narrower sans would need.
         display: [
-          '"Plus Jakarta Sans"',
+          '"Space Grotesk"',
+          '"DM Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
           'sans-serif',
         ],
+        // DM Sans — body copy. This is the default face for everything that is
+        // not a heading or a technical label.
         sans: [
-          '"Plus Jakarta Sans"',
+          '"DM Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
