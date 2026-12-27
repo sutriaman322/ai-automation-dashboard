@@ -27,7 +27,7 @@ const matches = (item, filter, q) => {
   return true
 }
 
-export default function Automations({ items, onToggle, query = '' }) {
+export default function Automations({ items = [], onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
   const [toggledId, setToggledId] = useState(null)
   const filtersRef = useRef(null)
@@ -92,10 +92,17 @@ export default function Automations({ items, onToggle, query = '' }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
-                        <h2 className="text-body-md font-semibold text-ink truncate">
+                        {/* Clipped names are unrecoverable otherwise — the
+                            full string exists only in the DOM. */}
+                        <h2
+                          className="text-body-md font-semibold text-ink truncate"
+                          title={a.name}
+                        >
                           {a.name}
                         </h2>
-                        <p className="mt-xxs text-body-sm text-body">
+                        {/* Capped so a long description cannot grow the card
+                            and make the list ragged. */}
+                        <p className="mt-xxs text-body-sm text-body line-clamp-2">
                           {a.description}
                         </p>
                       </div>
