@@ -48,6 +48,11 @@ export default function App() {
       setView(getViewFromHash())
       setNewAutoOpen(false)
       setQuery('')
+      // No element in the document has an id matching a view name, so the
+      // browser does not scroll on hash change and the previous page's
+      // offset is kept. Reset it explicitly. Instant, not smooth, so it is
+      // unaffected by prefers-reduced-motion.
+      window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
