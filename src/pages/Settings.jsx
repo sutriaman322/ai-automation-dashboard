@@ -37,21 +37,32 @@ const SECTIONS = [
   },
 ]
 
-function Switch({ label, description, checked, onChange }) {
+function Switch({
+  label,
+  description,
+  checked,
+  onChange,
+  autoFocus = false,
+}) {
   const labelId = useId()
+  const descId = useId()
   return (
     <div className="flex items-start justify-between gap-md py-sm">
       <div className="min-w-0">
         <p id={labelId} className="text-body-sm font-medium text-ink">
           {label}
         </p>
-        <p className="text-body-sm text-body">{description}</p>
+        <p id={descId} className="text-body-sm text-body">
+          {description}
+        </p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         aria-labelledby={labelId}
+        aria-describedby={descId}
+        data-autofocus={autoFocus || undefined}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
           checked ? 'bg-ink' : 'bg-canvas-soft-2 border border-hairline'
@@ -132,6 +143,7 @@ export default function Settings({ settings, onChange }) {
           description="Email me when an automation run exits with an error."
           checked={prefs.runFailures}
           onChange={setPref('runFailures')}
+          autoFocus
         />
         <Switch
           label="Weekly digest"
@@ -157,9 +169,10 @@ export default function Settings({ settings, onChange }) {
           onChange={(value) =>
             onChange((prev) => ({ ...prev, twoFactor: value }))
           }
+          autoFocus
         />
         <div className="rounded-sm border border-hairline p-md">
-          <p className="text-body-sm font-medium text-ink">API tokens</p>
+          <h3 className="text-body-sm font-medium text-ink">API tokens</h3>
           <p className="mt-xxs text-body-sm text-body">
             No tokens issued yet. Tokens let automations call the Autoflow
             API.
@@ -170,7 +183,7 @@ export default function Settings({ settings, onChange }) {
   } else if (activeId === 'billing') {
     body = (
       <div className="rounded-sm border border-hairline p-md">
-        <p className="text-body-sm font-medium text-ink">Pro plan</p>
+        <h3 className="text-body-sm font-medium text-ink">Pro plan</h3>
         <p className="mt-xxs text-body-sm text-body">
           $29 per month · renews on April 12
         </p>
@@ -186,29 +199,31 @@ export default function Settings({ settings, onChange }) {
         description="Manage your workspace preferences and account security."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+      <ul className="grid grid-cols-1 md:grid-cols-2 gap-md">
         {SECTIONS.map((s) => {
           const Icon = s.icon
           return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setActiveId(s.id)}
-              className={`${CARD} p-lg flex items-center gap-md text-left hover:bg-canvas-soft-2/40 transition-colors`}
-            >
-              <IconTile icon={Icon} />
-              <span className="min-w-0">
-                <span className="block text-body-md font-semibold text-ink">
-                  {s.label}
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => setActiveId(s.id)}
+                aria-haspopup="dialog"
+                className={`${CARD} w-full p-lg flex items-center gap-md text-left hover:bg-canvas-soft-2 transition-colors`}
+              >
+                <IconTile icon={Icon} />
+                <span className="min-w-0">
+                  <span className="block text-body-md font-semibold text-ink">
+                    {s.label}
+                  </span>
+                  <span className="block text-body-sm text-body">
+                    {s.description}
+                  </span>
                 </span>
-                <span className="block text-body-sm text-body">
-                  {s.description}
-                </span>
-              </span>
-            </button>
+              </button>
+            </li>
           )
         })}
-      </div>
+      </ul>
 
       <Modal
         open={!!active}
