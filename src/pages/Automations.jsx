@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import FilterPills from '../components/ui/FilterPills.jsx'
@@ -6,6 +6,7 @@ import IconTile from '../components/ui/IconTile.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import StatusChip from '../components/ui/StatusChip.jsx'
 import { BUTTON_SECONDARY_SM, CARD } from '../components/ui/styles.js'
+import { runs } from '../data/runs.js'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -13,8 +14,14 @@ const FILTERS = [
   { id: 'paused', label: 'Paused' },
 ]
 
+// runs is newest-first, so the first match for an automation is its latest.
+const lastRunFor = (id) =>
+  runs.find((r) => r.automationId === id)?.started ?? 'Never'
+
 export default function Automations({ items, onToggle, query = '' }) {
   const [filter, setFilter] = useState('all')
+  const [toggledId, setToggledId] = useState(null)
+  const filtersRef = useRef(null)
   const q = query.trim().toLowerCase()
 
   const visible = items.filter((i) => {
@@ -25,6 +32,29 @@ export default function Automations({ items, onToggle, query = '' }) {
     return true
   })
 
+  // Pausing under the Active filter removes the card, taking the focused
+  // button with it. Put focus back on the filter control rather than letting
+  // it fall to <body>.
+  useEffect(() => {
+    if (!toggledId) return
+    const stillVisible = visible.some((v) => v.id === toggledId)
+    setToggledId(null)
+    if (!stillVisible) {
+      filtersRef.current
+        ?.querySelector('button[aria-pressed="true"]')
+        ?.focus()
+    }
+  }, [toggledId, visible])
+
+  const handleToggle = (id) => {
+    setToggledId(id)
+    onToggle(id)
+  }
+
+  let emptyMessage = 'No automations yet.'
+  if (q) emptyMessage = `No automations match "${query.trim()}".`
+  else if (filter !== 'all') emptyMessage = 'No automations match this filter.'
+
   return (
     <div className="space-y-lg">
       <PageHeader
@@ -33,21 +63,19 @@ export default function Automations({ items, onToggle, query = '' }) {
         description="Everything that runs on a trigger in this workspace."
       />
 
-      <FilterPills
-        options={FILTERS}
-        value={filter}
-        onChange={setFilter}
-        label="Filter automations by status"
-        resultCount={visible.length}
-        resultNoun="automations"
-      />
+      <div ref={filtersRef}>
+        <FilterPills
+          options={FILTERS}
+          value={filter}
+          onChange={setFilter}
+          label="Filter automations by status"
+          resultCount={visible.length}
+          resultNoun="automations"
+        />
+      </div>
 
       {visible.length === 0 ? (
-        <EmptyState>
-          {q
-            ? `No automations match "${query.trim()}".`
-            : 'No automations match this filter.'}
-        </EmptyState>
+        <EmptyState>{emptyMessage}</EmptyState>
       ) : (
         <ul className="space-y-sm">
           {visible.map((a) => {
@@ -59,9 +87,9 @@ export default function Automations({ items, onToggle, query = '' }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-sm">
                       <div className="min-w-0">
-                        <p className="text-body-md font-semibold text-ink truncate">
+                        <h3 className="text-body-md font-semibold text-ink truncate">
                           {a.name}
-                        </p>
+                        </h3>
                         <p className="mt-xxs text-body-sm text-body">
                           {a.description}
                         </p>
@@ -72,12 +100,13 @@ export default function Automations({ items, onToggle, query = '' }) {
                     </div>
 
                     <div className="mt-md flex items-center justify-between gap-sm">
-                      <span className="text-caption font-mono text-body">
-                        {a.trigger}
+                      <span className="text-caption text-body truncate">
+                        {a.trigger} · {lastRunFor(a.id)}
                       </span>
                       <button
                         type="button"
-                        onClick={() => onToggle(a.id)}
+                        onClick={() => handleToggle(a.id)}
+                        aria-label={`${active ? 'Pause' : 'Resume'} ${a.name}`}
                         className={`${BUTTON_SECONDARY_SM} inline-flex items-center gap-xxs`}
                       >
                         {active ? (
