@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import NotificationsMenu from './NotificationsMenu.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import { GLASS } from './ui/styles.js'
 
 const TITLES = {
   overview: 'Overview',
@@ -105,7 +106,11 @@ export default function TopBar({
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
 
   return (
-    <header className="sticky top-0 z-20 bg-canvas/90 backdrop-blur border-b border-hairline pt-[env(safe-area-inset-top,0px)]">
+    /* Full-width sticky bar with page content scrolling beneath it — the
+       canonical case for the GLASS tier. */
+    <header
+      className={`${GLASS} sticky top-0 z-20 border-b border-hairline pt-[env(safe-area-inset-top,0px)]`}
+    >
       {/* Positioned wrapper spans both rows, so the notifications panel drops
           below the mobile search row instead of overlapping it. */}
       <div className="relative">

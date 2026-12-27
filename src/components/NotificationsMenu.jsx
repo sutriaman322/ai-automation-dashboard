@@ -1,4 +1,5 @@
 import IconTile from './ui/IconTile.jsx'
+import { GLASS } from './ui/styles.js'
 
 const KIND_TONE = {
   success: 'success',
@@ -15,11 +16,12 @@ export default function NotificationsMenu({
   const unread = items.filter((i) => !i.read).length
 
   return (
+    /* Floating overlay over the page list — GLASS tier. */
     <div
       id="notifications-panel"
       role="region"
       aria-label="Notifications"
-      className="absolute right-0 top-full mt-xs w-[320px] max-w-[calc(100vw-2rem)] bg-canvas rounded-md shadow-level-5 border border-hairline overflow-hidden z-30"
+      className={`${GLASS} absolute right-0 top-full mt-xs w-[320px] max-w-[calc(100vw-2rem)] rounded-md shadow-level-5 border border-hairline overflow-hidden z-30`}
     >
       <div className="flex items-center justify-between px-md h-12 border-b border-hairline">
         <div className="flex items-center gap-xs">

@@ -2,10 +2,23 @@
 // constants rather than components so each call site can add its own layout
 // classes (widths, flex, padding) without prop plumbing.
 
-// Default container. Restrained glassmorphism: 85% opacity, 16px backdrop
-// blur, and the stacked hairline-ring elevation. The card still composites to
-// near-opaque, so body text stays above 7:1 in light and 7:1 in dark.
-export const CARD = 'bg-canvas/85 backdrop-blur-md rounded-md shadow-level-2'
+// Content surface — the plane most text sits on. 90% opacity plus a 4px blur:
+// the page's violet/cyan light sources show faintly through and the edge where
+// they pass beneath a card is softened, but the composite sits within a couple
+// of steps of opaque, so body text stays above 8:1 in light and 7:1 in dark.
+// Deliberately the least frosted of the three tiers.
+export const CARD = 'bg-canvas/90 backdrop-blur-subtle rounded-md shadow-level-2'
+
+// Floating overlay tier — the sticky top bar and the notifications panel. These
+// have real content scrolling underneath, so they take the full 16px frost from
+// the 10–20px range. 85% keeps the page readable through them without the
+// overlay's own text losing contrast.
+export const GLASS = 'bg-canvas/85 backdrop-blur-md'
+
+// Dialog tier — same idea, higher opacity. A dialog sits over the dark scrim
+// rather than page content, and at 85% the scrim pulled body text to roughly
+// 6.5:1. At 95% it composites to about #F7F7F7 and body text holds 7.9:1.
+export const GLASS_DIALOG = 'bg-canvas/95 backdrop-blur-sm'
 
 // Small uppercase monospace label — page eyebrows, table headers, section
 // captions. UIUX-DESIGN-SYSTEM.md names no mono face; JetBrains Mono is kept

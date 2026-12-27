@@ -103,7 +103,11 @@ export default {
         'pill-sm': '64px',
       },
       backdropBlur: {
-        // UIUX-DESIGN-SYSTEM.md specifies 10–20px of blur for glass surfaces.
+        // `subtle` is the content-surface tier: enough to soften the edge where
+        // the page's light sources pass beneath a card, not enough to read as
+        // frost. `sm`/`md` sit inside the 10–20px range UIUX-DESIGN-SYSTEM.md
+        // specifies and are reserved for floating overlays.
+        subtle: '4px',
         sm: '10px',
         md: '16px',
       },

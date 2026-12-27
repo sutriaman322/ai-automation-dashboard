@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
+import { GLASS_DIALOG } from './ui/styles.js'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -77,9 +78,11 @@ export default function Modal({ open, onClose, title, children }) {
         onClick={onClose}
         aria-hidden="true"
       />
+      {/* GLASS_DIALOG, not GLASS: over the dark scrim an 85% dialog drops
+          body text to roughly 6.5:1. 95% holds 7.9:1. */}
       <div
         ref={dialogRef}
-        className="relative w-full max-w-[480px] max-h-[calc(100vh-2rem)] overflow-y-auto bg-canvas rounded-lg shadow-level-5 p-xl"
+        className={`${GLASS_DIALOG} relative w-full max-w-[480px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg shadow-level-5 p-xl`}
       >
         <div className="flex items-start justify-between gap-sm mb-lg">
           <h2
