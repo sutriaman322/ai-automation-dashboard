@@ -8,7 +8,7 @@ const KIND_TONE = {
 }
 
 export default function NotificationsMenu({
-  items,
+  items = [],
   onMarkRead,
   onMarkAllRead,
   onClose,
@@ -63,6 +63,11 @@ export default function NotificationsMenu({
                     item.read ? '' : 'bg-canvas-soft/60'
                   }`}
                 >
+                  {/* The unread tint and the dot below are both visual only,
+                      so read state was invisible to assistive tech. This leads
+                      the accessible name for unread items and is absent for
+                      read ones, matching how mail clients phrase it. */}
+                  {!item.read && <span className="sr-only">Unread</span>}
                   <IconTile
                     icon={Icon}
                     size="sm"
@@ -70,7 +75,12 @@ export default function NotificationsMenu({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-xs">
-                      <span className="text-body-sm font-medium text-ink truncate">
+                      {/* Clipped titles are unrecoverable otherwise — the full
+                          string exists only in the DOM. */}
+                      <span
+                        className="text-body-sm font-medium text-ink truncate"
+                        title={item.title}
+                      >
                         {item.title}
                       </span>
                       {!item.read && (
