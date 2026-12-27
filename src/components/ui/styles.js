@@ -4,7 +4,7 @@
 
 // Default container. Restrained glassmorphism: 85% opacity, 16px backdrop
 // blur, and the stacked hairline-ring elevation. The card still composites to
-// near-opaque, so body text stays above 7:1 in light and 5.5:1 in dark.
+// near-opaque, so body text stays above 7:1 in light and 7:1 in dark.
 export const CARD = 'bg-canvas/85 backdrop-blur-md rounded-md shadow-level-2'
 
 // Small uppercase monospace label — page eyebrows, table headers, section
@@ -23,8 +23,9 @@ export const BUTTON_PRIMARY =
 export const BUTTON_SECONDARY =
   'h-10 px-md rounded-pill border border-hairline bg-canvas text-body-sm font-medium text-ink hover:bg-canvas-soft-2 transition-colors'
 
-// The create action uses the Accent/CTA token, not Primary. Label text is
-// black: white on #EA580C is 3.56:1 and fails; black is 5.90:1 and passes.
+// The create action uses the cyan Accent/CTA token, not Primary. Label text is
+// black: white on #0891B2 is 3.68:1 and fails; black is 5.71:1 and passes.
+// The dark-theme accent is #22D3EE, where black is 11.62:1.
 export const BUTTON_CTA =
   'h-10 px-md rounded-pill bg-accent text-on-accent text-body-sm font-semibold hover:opacity-90 transition-opacity'
 

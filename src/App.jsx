@@ -86,7 +86,7 @@ export default function App() {
     }
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0F172A' : '#F8FAFC')
+      meta.setAttribute('content', theme === 'dark' ? '#120F1F' : '#FAF5FF')
     }
   }, [theme])
 

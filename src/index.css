@@ -6,30 +6,31 @@
   :root {
     color-scheme: light;
 
-    /* Surfaces — Background #F8FAFC, Card #FFFFFF, Muted #E9EFF8 */
+    /* Surfaces — Background #FAF5FF, Card #FFFFFF */
     --canvas: 255 255 255;
-    --canvas-soft: 248 250 252;
-    --canvas-soft-2: 233 239 248;
+    --canvas-soft: 250 245 255;
+    --canvas-soft-2: 243 235 255;
 
-    /* Text — Foreground #1E293B, Muted Foreground #475569 */
-    --ink: 30 41 59;
-    --body: 71 85 105;
-    --mute: 90 107 128;
+    /* Text — Foreground #1E1B4B */
+    --ink: 30 27 75;
+    --body: 76 70 117;
+    --mute: 110 102 136;
     --on-primary: 255 255 255;
+    /* White on #0891B2 is 3.68:1 and fails; black is 5.71:1 and passes. */
     --on-accent: 0 0 0;
 
-    /* Lines — Border #E2E8F0 */
-    --hairline: 226 232 240;
-    --hairline-strong: 148 163 184;
+    /* Lines — Borders #DDD6FE */
+    --hairline: 221 214 254;
+    --hairline-strong: 167 139 250;
 
-    /* Brand — Primary #2563EB, Secondary #3B82F6, Accent/CTA #EA580C */
-    --primary: 37 99 235;
-    --secondary: 59 130 246;
-    --accent: 234 88 12;
-    --ring: 37 99 235;
+    /* Brand — Primary #7C3AED, Secondary #A78BFA, Accent #0891B2 */
+    --primary: 124 58 237;
+    --secondary: 167 139 250;
+    --accent: 8 145 178;
+    --ring: 124 58 237;
 
-    --link: 37 99 235;
-    --link-deep: 29 78 216;
+    --link: 124 58 237;
+    --link-deep: 109 40 217;
     --error: 220 38 38;
     --scrim: 0 0 0;
 
@@ -43,41 +44,42 @@
     --info: 21 94 117;
     --info-soft: 207 250 254;
 
-    /* Soft light sources behind the glass surfaces. */
-    --glow-1: 191 219 254;
+    /* Soft light sources behind the glass surfaces — violet and cyan. */
+    --glow-1: 196 181 253;
     --glow-2: 165 243 252;
 
     /* Elevation: inset hairline ring plus stacked sub-pixel offsets. */
-    --shadow-ring: rgba(15, 23, 42, 0.08);
-    --shadow-1: rgba(15, 23, 42, 0.03);
-    --shadow-2: rgba(15, 23, 42, 0.05);
-    --shadow-3: rgba(15, 23, 42, 0.07);
+    --shadow-ring: rgba(30, 27, 75, 0.08);
+    --shadow-1: rgba(30, 27, 75, 0.03);
+    --shadow-2: rgba(30, 27, 75, 0.05);
+    --shadow-3: rgba(30, 27, 75, 0.07);
   }
 
   .dark {
     color-scheme: dark;
 
-    --canvas: 30 41 59;
-    --canvas-soft: 15 23 42;
-    --canvas-soft-2: 51 65 85;
+    --canvas: 30 27 51;
+    --canvas-soft: 18 15 31;
+    --canvas-soft-2: 42 37 66;
 
-    --ink: 241 245 249;
-    --body: 148 163 184;
-    --mute: 139 156 181;
+    --ink: 237 233 254;
+    --body: 184 176 216;
+    --mute: 150 144 179;
     --on-primary: 255 255 255;
+    /* Black on #22D3EE is 11.62:1; white on it would be 1.81:1. */
     --on-accent: 0 0 0;
 
-    --hairline: 42 58 80;
-    --hairline-strong: 100 116 139;
+    --hairline: 58 51 87;
+    --hairline-strong: 100 90 140;
 
-    /* #2563EB in both themes: white on #3B82F6 is only 3.68:1. */
-    --primary: 37 99 235;
-    --secondary: 96 165 250;
-    --accent: 251 146 60;
-    --ring: 96 165 250;
+    /* #7C3AED in both themes — white on a lighter violet drops below 4.5:1. */
+    --primary: 124 58 237;
+    --secondary: 196 181 253;
+    --accent: 34 211 238;
+    --ring: 167 139 250;
 
-    --link: 96 165 250;
-    --link-deep: 147 197 253;
+    --link: 167 139 250;
+    --link-deep: 196 181 253;
     --error: 248 113 113;
     --scrim: 0 0 0;
 
@@ -90,7 +92,7 @@
     --info: 103 232 249;
     --info-soft: 10 42 51;
 
-    --glow-1: 30 64 175;
+    --glow-1: 76 29 149;
     --glow-2: 21 94 117;
 
     /* A dark ring would vanish on a dark card, so the ring flips to white. */
