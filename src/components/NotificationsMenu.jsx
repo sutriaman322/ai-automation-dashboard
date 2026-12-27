@@ -60,7 +60,12 @@ export default function NotificationsMenu({
                   type="button"
                   onClick={() => onMarkRead(item.id)}
                   className={`w-full flex items-start gap-sm px-md py-sm text-left transition-colors hover:bg-canvas-soft-2 focus-visible:ring-inset ${
-                    item.read ? '' : 'bg-canvas-soft/60'
+                    /* Unread rows take the Secondary tint (#A78BFA at 10%)
+                       instead of a neutral wash, so the unread state reads as
+                       brand violet. This is also the one place `--secondary`
+                       earns its keep — it was declared in both themes and
+                       referenced by nothing. */
+                    item.read ? '' : 'bg-secondary/10'
                   }`}
                 >
                   {/* The unread tint and the dot below are both visual only,
@@ -84,8 +89,10 @@ export default function NotificationsMenu({
                         {item.title}
                       </span>
                       {!item.read && (
+                        /* Primary, not Error — unread is a brand state, not a
+                           failure. Red stays reserved for failed runs. */
                         <span
-                          className="inline-block w-[6px] h-[6px] rounded-full bg-error shrink-0"
+                          className="inline-block w-[6px] h-[6px] rounded-full bg-primary shrink-0"
                           aria-hidden="true"
                         />
                       )}

@@ -192,8 +192,11 @@ export default function TopBar({
             >
               <Bell size={16} aria-hidden="true" />
               {unreadCount > 0 && (
+                /* Primary, not Error. Unread is a brand state, not a failure —
+                   `--error` is reserved for destructive and failed states, and
+                   using it here put an alarm red in a violet/cyan system. */
                 <span
-                  className="absolute top-2 right-2 sm:top-1.5 sm:right-1.5 w-[6px] h-[6px] rounded-full bg-error"
+                  className="absolute top-2 right-2 sm:top-1.5 sm:right-1.5 w-[6px] h-[6px] rounded-full bg-primary"
                   aria-hidden="true"
                 />
               )}
