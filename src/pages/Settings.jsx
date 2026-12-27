@@ -37,12 +37,26 @@ const SECTIONS = [
   },
 ]
 
+// Shape-complete fallback, used only if the prop is ever omitted. It must
+// carry every key the body below reads — an empty object would leave `profile`
+// undefined and the Profile section would throw on `profile.name`. Deliberately
+// blank rather than the demo identity in App's INITIAL_SETTINGS, so a missing
+// prop cannot masquerade as real data.
+const FALLBACK_SETTINGS = {
+  profile: { name: '', email: '' },
+  prefs: { runFailures: false, weeklyDigest: false, productUpdates: false },
+  twoFactor: false,
+}
+
 function Switch({
   label,
   description,
   checked,
   onChange,
-  autoFocus = false,
+  // Named for what it does — Modal reads `data-autofocus`. React's own
+  // `autoFocus` prop means something different (focus on mount) and is what
+  // caused Modal's keystroke-stealing bug earlier, so the name matters.
+  initialFocus = false,
 }) {
   const labelId = useId()
   const descId = useId()
@@ -66,7 +80,7 @@ function Switch({
         aria-checked={checked}
         aria-labelledby={labelId}
         aria-describedby={descId}
-        data-autofocus={autoFocus || undefined}
+        data-autofocus={initialFocus || undefined}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex shrink-0 h-6 w-11 items-center rounded-full transition-colors ${
           checked ? 'bg-primary' : 'bg-mute'
@@ -83,7 +97,7 @@ function Switch({
   )
 }
 
-export default function Settings({ settings, onChange }) {
+export default function Settings({ settings = FALLBACK_SETTINGS, onChange }) {
   const [activeId, setActiveId] = useState(null)
   const { profile, prefs, twoFactor } = settings
 
@@ -147,7 +161,7 @@ export default function Settings({ settings, onChange }) {
           description="Email me when an automation run exits with an error."
           checked={prefs.runFailures}
           onChange={setPref('runFailures')}
-          autoFocus
+          initialFocus
         />
         <Switch
           label="Weekly digest"
@@ -173,7 +187,7 @@ export default function Settings({ settings, onChange }) {
           onChange={(value) =>
             onChange((prev) => ({ ...prev, twoFactor: value }))
           }
-          autoFocus
+          initialFocus
         />
         <div className="rounded-sm border border-hairline p-md">
           <h3 className="text-body-sm font-medium text-ink">API tokens</h3>
@@ -192,6 +206,14 @@ export default function Settings({ settings, onChange }) {
           $29 per month · renews on April 12
         </p>
       </div>
+    )
+  } else if (activeId) {
+    // A section in SECTIONS with no body wired up would otherwise render a
+    // title and a Close button around nothing.
+    body = (
+      <p className="text-body-sm text-body">
+        This section is not yet available.
+      </p>
     )
   }
 
