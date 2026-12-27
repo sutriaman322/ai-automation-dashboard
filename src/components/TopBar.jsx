@@ -179,11 +179,13 @@ export default function TopBar({
             )}
           </div>
 
+          {/* Accent/CTA fill with black label text — white on accent fails
+              4.5:1. See BUTTON_CTA in ui/styles.js. */}
           <button
             type="button"
             onClick={onNewAutomation}
             aria-label="New automation"
-            className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-primary text-on-primary text-body-sm font-medium hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-xs h-11 sm:h-9 px-sm rounded-sm bg-accent text-on-accent text-body-sm font-semibold hover:opacity-90 transition-opacity"
           >
             <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
             <span className="hidden sm:inline">New Automation</span>

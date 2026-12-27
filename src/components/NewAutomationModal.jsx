@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from './Modal.jsx'
 import {
-  BUTTON_PRIMARY,
+  BUTTON_CTA,
   BUTTON_SECONDARY,
   FIELD,
   FIELD_LABEL,
@@ -98,7 +98,7 @@ export default function NewAutomationModal({ open, onClose, onCreate }) {
           <button
             type="submit"
             disabled={!name.trim()}
-            className={`${BUTTON_PRIMARY} disabled:opacity-40 disabled:cursor-not-allowed`}
+            className={`${BUTTON_CTA} disabled:opacity-40 disabled:cursor-not-allowed`}
           >
             Create automation
           </button>

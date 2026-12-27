@@ -22,10 +22,12 @@ export default {
         primary: 'rgb(var(--primary) / <alpha-value>)',
         secondary: 'rgb(var(--secondary) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
+        ring: 'rgb(var(--ring) / <alpha-value>)',
         link: 'rgb(var(--link) / <alpha-value>)',
         'link-deep': 'rgb(var(--link-deep) / <alpha-value>)',
         error: 'rgb(var(--error) / <alpha-value>)',
         'on-primary': 'rgb(var(--on-primary) / <alpha-value>)',
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         scrim: 'rgb(var(--scrim) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
         'success-soft': 'rgb(var(--success-soft) / <alpha-value>)',
@@ -37,16 +39,16 @@ export default {
         'info-soft': 'rgb(var(--info-soft) / <alpha-value>)',
       },
       fontFamily: {
-        // Headings, KPI figures and the product wordmark.
+        // Headings and body share one face, per UIUX-DESIGN-SYSTEM.md.
         display: [
-          '"Space Grotesk"',
-          '"DM Sans"',
+          '"Plus Jakarta Sans"',
           'system-ui',
+          '-apple-system',
+          'Segoe UI',
           'sans-serif',
         ],
-        // Body copy.
         sans: [
-          '"DM Sans"',
+          '"Plus Jakarta Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
@@ -66,8 +68,6 @@ export default {
         'body-sm': ['14px', { lineHeight: '20px' }],
         'body-md': ['16px', { lineHeight: '24px' }],
         'body-lg': ['18px', { lineHeight: '28px' }],
-        // Space Grotesk is wide; tracking is relaxed from the Inter values
-        // that were tuned for a narrower face.
         'display-sm': [
           '20px',
           { lineHeight: '28px', letterSpacing: '-0.3px' },
@@ -101,6 +101,11 @@ export default {
         xl: '16px',
         pill: '100px',
         'pill-sm': '64px',
+      },
+      backdropBlur: {
+        // UIUX-DESIGN-SYSTEM.md specifies 10–20px of blur for glass surfaces.
+        sm: '10px',
+        md: '16px',
       },
       boxShadow: {
         'level-1': 'inset 0 0 0 1px var(--shadow-ring)',

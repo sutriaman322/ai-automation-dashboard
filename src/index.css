@@ -6,28 +6,30 @@
   :root {
     color-scheme: light;
 
-    /* Surfaces — Background #FAF5FF, Cards #FFFFFF */
+    /* Surfaces — Background #F8FAFC, Card #FFFFFF, Muted #E9EFF8 */
     --canvas: 255 255 255;
-    --canvas-soft: 250 245 255;
-    --canvas-soft-2: 243 233 255;
+    --canvas-soft: 248 250 252;
+    --canvas-soft-2: 233 239 248;
 
-    /* Text — Foreground #1E1B4B */
-    --ink: 30 27 75;
-    --body: 76 70 117;
-    --mute: 110 102 136;
+    /* Text — Foreground #1E293B, Muted Foreground #475569 */
+    --ink: 30 41 59;
+    --body: 71 85 105;
+    --mute: 90 107 128;
     --on-primary: 255 255 255;
+    --on-accent: 0 0 0;
 
-    /* Lines — Borders #DDD6FE */
-    --hairline: 221 214 254;
-    --hairline-strong: 167 139 250;
+    /* Lines — Border #E2E8F0 */
+    --hairline: 226 232 240;
+    --hairline-strong: 148 163 184;
 
-    /* Brand — Primary #7C3AED, Secondary #A78BFA, Accent #0891B2 */
-    --primary: 124 58 237;
-    --secondary: 167 139 250;
-    --accent: 8 145 178;
+    /* Brand — Primary #2563EB, Secondary #3B82F6, Accent/CTA #EA580C */
+    --primary: 37 99 235;
+    --secondary: 59 130 246;
+    --accent: 234 88 12;
+    --ring: 37 99 235;
 
-    --link: 124 58 237;
-    --link-deep: 109 40 217;
+    --link: 37 99 235;
+    --link-deep: 29 78 216;
     --error: 220 38 38;
     --scrim: 0 0 0;
 
@@ -42,38 +44,40 @@
     --info-soft: 207 250 254;
 
     /* Soft light sources behind the glass surfaces. */
-    --glow-1: 196 181 253;
+    --glow-1: 191 219 254;
     --glow-2: 165 243 252;
 
     /* Elevation: inset hairline ring plus stacked sub-pixel offsets. */
-    --shadow-ring: rgba(30, 27, 75, 0.08);
-    --shadow-1: rgba(30, 27, 75, 0.03);
-    --shadow-2: rgba(30, 27, 75, 0.05);
-    --shadow-3: rgba(30, 27, 75, 0.07);
+    --shadow-ring: rgba(15, 23, 42, 0.08);
+    --shadow-1: rgba(15, 23, 42, 0.03);
+    --shadow-2: rgba(15, 23, 42, 0.05);
+    --shadow-3: rgba(15, 23, 42, 0.07);
   }
 
   .dark {
     color-scheme: dark;
 
-    --canvas: 30 27 51;
-    --canvas-soft: 18 15 31;
-    --canvas-soft-2: 42 37 66;
+    --canvas: 30 41 59;
+    --canvas-soft: 15 23 42;
+    --canvas-soft-2: 51 65 85;
 
-    --ink: 237 233 254;
-    --body: 184 176 216;
-    --mute: 150 144 179;
+    --ink: 241 245 249;
+    --body: 148 163 184;
+    --mute: 139 156 181;
     --on-primary: 255 255 255;
+    --on-accent: 0 0 0;
 
-    --hairline: 58 51 87;
-    --hairline-strong: 100 90 140;
+    --hairline: 42 58 80;
+    --hairline-strong: 100 116 139;
 
-    /* #7C3AED in both themes: white on #8B5CF6 is only 4.23:1. */
-    --primary: 124 58 237;
-    --secondary: 196 181 253;
-    --accent: 34 211 238;
+    /* #2563EB in both themes: white on #3B82F6 is only 3.68:1. */
+    --primary: 37 99 235;
+    --secondary: 96 165 250;
+    --accent: 251 146 60;
+    --ring: 96 165 250;
 
-    --link: 167 139 250;
-    --link-deep: 196 181 253;
+    --link: 96 165 250;
+    --link-deep: 147 197 253;
     --error: 248 113 113;
     --scrim: 0 0 0;
 
@@ -86,7 +90,7 @@
     --info: 103 232 249;
     --info-soft: 10 42 51;
 
-    --glow-1: 76 29 149;
+    --glow-1: 30 64 175;
     --glow-2: 21 94 117;
 
     /* A dark ring would vanish on a dark card, so the ring flips to white. */
@@ -103,7 +107,8 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Headings and KPI figures are Space Grotesk; body copy is DM Sans. */
+  /* Plus Jakarta Sans carries both headings and body; weight carries the
+     hierarchy. */
   h1,
   h2,
   h3,
@@ -134,7 +139,13 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-canvas rounded-xs;
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-canvas rounded-xs;
+  }
+
+  /* Explicit rather than relying on preflight, per the design checklist. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
   }
 
   button {
